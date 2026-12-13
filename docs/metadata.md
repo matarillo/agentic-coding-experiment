@@ -17,6 +17,24 @@ musiclog は YouTube の動画タイトルとチャンネル名から、決ま�
 
 保存済みの記録を開くだけでは再取得しない。詳細で URL を書き換えると、取得元の動画タイトルは消えるが、曲名とアーティスト名は残る。新しい URL に合わせて推定し直すには「URL から取得」を押す。
 
+## Spotify Web API の設定
+
+1. Spotify Premium のアカウントで [Developer Dashboard](https://developer.spotify.com/dashboard) を開き、Web API を利用するアプリを作成する。Redirect URI の入力には [公式手順](https://developer.spotify.com/documentation/web-api/tutorials/getting-started) の `http://127.0.0.1:3000/callback` を使える。musiclog は Client Credentials Flow を使うため、コールバックは発生しない。
+2. アプリの設定で Client ID と Client Secret を確認する。起動中の Go サーバーを停止し、リポジトリのルートから PowerShell で以下を実行する。秘密情報はファイルやチャットに貼り付けず、入力を求められたときに端末で入力する。
+
+```powershell
+$env:SPOTIFY_CLIENT_ID = Read-Host 'Client ID'
+$env:SPOTIFY_CLIENT_SECRET = [System.Net.NetworkCredential]::new('', (Read-Host 'Client Secret' -AsSecureString)).Password
+Set-Location backend
+go run ./cmd/musiclog
+```
+
+3. 「補完待ち」で Spotify の対象件数を確認する。「取得できるか確認」で取得可能か試し、「まとめて取得」で空欄を埋める。どちらも YouTube の対象行も処理する。別の PowerShell で起動するときは環境変数を再設定する。
+
+`open.spotify.com/track/楽曲ID` と `open.spotify.com/intl-ja/track/楽曲ID` など、地域指定の有無に対応する。共有時のクエリは無視する。Go サーバーが [Get Track](https://developer.spotify.com/documentation/web-api/reference/get-track) を日本市場（`market=JP`）で呼び出す。曲名と取得元タイトルには楽曲名を、アーティスト欄には全アーティスト名をカンマ区切りで入れる。Claude Code の確認候補には加えない。
+
+設定不足、取得失敗、利用制限のときは行にエラーを表示し、補完待ちに残す。利用制限時は Spotify の指定時間（指定がなければ30秒）を過ぎてから再度実行する。アルバム、プレイリスト、アーティストの URL は手入力で補完する。
+
 ## YouTube への問い合わせ
 
 ブラウザは YouTube 系の URL をローカルの `POST /api/metadata` に渡す。サーバーは次の形式から、半角英数字・ハイフン・アンダースコアで構成される11文字の動画 ID を取り出す。
@@ -68,7 +86,7 @@ oEmbed が HTTP 401 を返した場合、または HTTP 200 の JSON にタイ�
 
 ## 補完待ちと補完対象外
 
-「補完待ち」には、曲名かアーティスト名の少なくとも一方が空で、一括処理の対象外に設定されていない記録が並ぶ。空白だけの欄も空とみなす。Spotify などの未対応サービスは手入力で補完できる。
+「補完待ち」には、曲名かアーティスト名の少なくとも一方が空で、一括処理の対象外に設定されていない記録が並ぶ。空白だけの欄も空とみなす。未対応の URL は手入力で補完できる。
 
 YouTube の `/@ハンドル`、`/channel/ID`、`/user/名前`、`/c/名前` と、これらに続く `/featured`、`/videos`、`/shorts` などのチャンネル内タブは、URL から判定して「補完対象外」の「チャンネル」に表示する。既存の記録にもすぐ適用され、YouTube への問い合わせは発生しない。`/shorts/動画ID` は個別動画として扱う。
 
@@ -76,7 +94,7 @@ YouTube の `/playlist?list=再生リストID` と、動画 ID がない `/watch
 
 チャンネルや再生リストは「詳細を編集」で個別動画の URL に変更すると補完できる。元の URL のまま曲名とアーティスト名を手入力して保存すると、補完対象外の一覧からも外れる。
 
-「まとめて取得」と「取得できるか確認」は、ボタンを押した時点の補完待ちのうち、YouTube の記録を一覧順に1件ずつ処理する。「さらに表示」でまだ表示していない行も含む。「停止」を押すと現在の1件を終えて停止する。画面を離れても後続の処理は止まり、保存済みの結果は残る。
+「まとめて取得」と「取得できるか確認」は、ボタンを押した時点の補完待ちのうち、YouTube の動画と Spotify の楽曲を一覧順に1件ずつ処理する。「さらに表示」でまだ表示していない行も含む。「停止」を押すと現在の1件を終えて停止する。画面を離れても後続の処理は止まり、保存済みの結果は残る。
 
 | YouTube の応答 | 一括処理での扱い |
 | --- | --- |

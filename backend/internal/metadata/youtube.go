@@ -57,6 +57,13 @@ func VideoID(raw string) string {
 }
 
 func Lookup(ctx context.Context, raw string) (Info, error) {
+	if id := spotifyTrackID(raw); id != "" {
+		return spotify.lookup(ctx, id)
+	}
+	return lookupYouTube(ctx, raw)
+}
+
+func lookupYouTube(ctx context.Context, raw string) (Info, error) {
 	id := VideoID(raw)
 	failed := errors.New("YouTube から取得できませんでした。手入力してください")
 	if id == "" {

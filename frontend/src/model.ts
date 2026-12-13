@@ -126,10 +126,23 @@ export interface Metadata extends Pick<Entry, 'title' | 'artist' | 'sourceTitle'
   /** Reasons to doubt the guessed song and artist; see backend/internal/metadata/review.go. */
   review?: string[]
 }
+export function canLookup(url: string) {
+  if (service(url) === 'YouTube') return !youtubeCollection(url)
+  try {
+    const u = new URL(url)
+    return (
+      ['https:', 'http:'].includes(u.protocol) &&
+      u.hostname === 'open.spotify.com' &&
+      /^\/(?:intl-[a-z]{2}\/)?track\/[a-zA-Z0-9]{22}\/?$/.test(u.pathname)
+    )
+  } catch {
+    return false
+  }
+}
 export async function lookup(url: string) {
   const collection = youtubeCollection(url)
   if (collection) throw new Error(exclusionLabels[collection] + 'の URL からは動画情報を取得できません。')
-  if (service(url) !== 'YouTube') throw new Error(service(url) + ' は自動取得に未対応です')
+  if (!canLookup(url)) throw new Error(service(url) + ' のこの URL は自動取得に未対応です')
   return request<Metadata>('metadata', 'POST', { url })
 }
 /** The fields of a lookup result that are stored in a record. */

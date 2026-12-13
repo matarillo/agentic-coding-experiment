@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   counts,
+  canLookup,
   incomplete,
   lookup,
   exclusionLabel,
@@ -116,7 +117,7 @@ export function Detail({ entry, fresh, records, open, save, back, remove }: Deta
         setSaved(result)
         setDraft(result)
         setAuto(info)
-        setNotice('YouTube から取得した内容も保存しました。違っていたら、そのまま書き直してください。')
+        setNotice(service(initial.entry.url) + ' から取得した内容も保存しました。違っていたら、そのまま書き直してください。')
       } catch (e) {
         if (!cancelled) setNotice(message(e) + ' 手入力で補完できます。')
       } finally {
@@ -288,7 +289,7 @@ export function Detail({ entry, fresh, records, open, save, back, remove }: Deta
         </div>
         {!collection && (
           <small>
-            {draft.sourceTitle && '取得元の動画タイトル：' + draft.sourceTitle}
+            {draft.sourceTitle && '取得元のタイトル：' + draft.sourceTitle}
             <button
               className="link"
               disabled={!valid}
@@ -525,7 +526,8 @@ export function Fill({ records, save, open, reload }: Props) {
   )
   const busy = !!batch || restoring !== undefined
   const blocked = busy || !!Object.keys(drafts).length
-  const targets = pending.filter((e) => service(e.url) === 'YouTube')
+  const targets = pending.filter((e) => canLookup(e.url))
+  const spotifyCount = targets.filter((e) => service(e.url) === 'Spotify').length
   const claudeWork = batches.list.reduce((n, p) => n + workload(p), 0)
   function report(id: number, text: string) {
     setStatus((prev) => ({ ...prev, [id]: text }))
@@ -562,7 +564,7 @@ export function Fill({ records, save, open, reload }: Props) {
     const unavailable = new Map<string, UnavailableVideo>()
     for (const e of targets) {
       if (!active.current || stop.current) break
-      setSummary((checking ? '動画を確認中' : '取得中') + '　' + (done + 1) + ' / ' + targets.length + ' 件')
+      setSummary((checking ? '確認中' : '取得中') + '　' + (done + 1) + ' / ' + targets.length + ' 件')
       report(e.id, '確認中…')
       try {
         const info =
@@ -584,8 +586,8 @@ export function Fill({ records, save, open, reload }: Props) {
           const result = await save({
             ...e,
             ...guessed(info),
-            title: e.title || info.title,
-            artist: e.artist || info.artist,
+            title: e.title.trim() ? e.title : info.title,
+            artist: e.artist.trim() ? e.artist : info.artist,
           })
           if (incomplete(result)) report(e.id, '手入力が必要')
           else {
@@ -660,7 +662,7 @@ export function Fill({ records, save, open, reload }: Props) {
           <h1>
             補完待ち <small>{pending.length} 件</small>
           </h1>
-          <p className="muted">曲名かアーティストが空の記録です。YouTube の動画は URL から自動で取得できます。</p>
+          <p className="muted">曲名かアーティストが空の記録です。YouTube の動画と Spotify の楽曲は URL から自動で取得できます。</p>
         </div>
         <nav className="ed-jump" aria-label="この画面の下の一覧">
           {!!claudeWork && (
@@ -682,7 +684,7 @@ export function Fill({ records, save, open, reload }: Props) {
         <button disabled={blocked || !targets.length} onClick={() => acquire('check')}>
           取得できるか確認
         </button>
-        {!batch && <small>対象　YouTube {targets.length} 件</small>}
+        {!batch && <small>対象　YouTube {targets.length - spotifyCount} 件・Spotify {spotifyCount} 件</small>}
         {batch && (
           <button
             onClick={() => {
@@ -750,7 +752,7 @@ export function Fill({ records, save, open, reload }: Props) {
                     ))}
                     <td>
                       <State
-                        text={status[e.id] || (service(e.url) === 'YouTube' ? '未補完' : '手入力のみ')}
+                        text={status[e.id] || (canLookup(e.url) ? '未補完' : '手入力のみ')}
                         note={notes[e.id]}
                       />
                     </td>
