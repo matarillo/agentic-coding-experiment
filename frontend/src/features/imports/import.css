@@ -1,0 +1,73 @@
+.fb {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  overflow-wrap: anywhere;
+}
+.fb ol,
+.fb label,
+.fb fieldset,
+.fb .panel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+}
+.fb .panel,
+.fb fieldset {
+  padding: 20px;
+  border: 1px solid #dddcd7;
+  border-radius: 12px;
+}
+.fb li {
+  list-style: none;
+  padding: 6px 16px;
+  background: #e9e8e4;
+  border-radius: 30px;
+}
+.fb [aria-current] {
+  background: #2446c8;
+  color: white;
+}
+.fb-table {
+  overflow: auto;
+  max-height: 52vh;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #e2e0da;
+}
+.fb table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 700px;
+}
+.fb td,
+.fb th {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #eceae4;
+}
+.fb th {
+  position: sticky;
+  top: 0;
+  background: #faf9f6;
+}
+.fb td:nth-child(2),
+.fb td:last-child {
+  white-space: nowrap;
+}
+.fb td:nth-child(4) {
+  width: 27%;
+}
+.fb input {
+  max-width: 100%;
+}
+.fb input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+}
+.fb > .primary {
+  justify-self: end;
+}

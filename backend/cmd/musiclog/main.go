@@ -30,11 +30,12 @@ func run() error {
 	if err := db.Ping(); err != nil {
 		return err
 	}
+	const port = "8080"
 	server := &http.Server{
-		Addr:              "127.0.0.1:8080",
+		Addr:              "127.0.0.1:" + port,
 		Handler:           httpapi.New(db, os.DirFS("../frontend/dist")),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
-	log.Printf("musiclog http://%s", server.Addr)
+	log.Printf("musiclog http://musiclog.localhost:%s", port)
 	return server.ListenAndServe()
 }

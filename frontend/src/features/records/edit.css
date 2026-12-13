@@ -1,0 +1,180 @@
+.ed {
+  max-width: 760px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.ed-row,
+.ed-actions,
+.ed-tags,
+.ed-option {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.ed-row > div {
+  flex: 1 1 210px;
+  min-width: 0;
+}
+.ed-row > strong {
+  margin-right: auto;
+}
+.ed .panel {
+  padding: clamp(16px, 3vw, 28px);
+}
+.ed fieldset {
+  margin: 6px 0 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.ed-status {
+  background: #e8edfb;
+  color: #1a2c80;
+  padding: 14px 18px;
+  border-radius: 12px;
+}
+.ed label {
+  font-size: 14px;
+  font-weight: bold;
+}
+.ed small {
+  color: #55555e;
+  font-size: 13px;
+}
+.ed input:not([type='checkbox']),
+.ed textarea {
+  width: 100%;
+  min-width: 0;
+  display: block;
+  margin-top: 6px;
+  font: inherit;
+  font-weight: normal;
+  font-size: 15px;
+  padding: 12px 14px;
+  border: 1px solid #c9c6be;
+  border-radius: 10px;
+  resize: vertical;
+}
+.ed #ed-url {
+  flex: 1 1 150px;
+  font-family: monospace;
+}
+.ed .ed-badge {
+  color: #1a2c80;
+  background: #dce3f9;
+  border-radius: 16px;
+  margin-left: 8px;
+  padding: 2px 7px;
+  font-size: 11px;
+}
+.ed-tags {
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 6px 8px;
+  margin-top: 6px;
+  border: 1px solid #c9c6be;
+  border-radius: 10px;
+}
+.ed-tags:focus-within {
+  outline: 2px solid #2446c8;
+  box-shadow: 0 0 0 4px #dce3f9;
+}
+.ed-tags button {
+  border: none;
+  background: #eeece6;
+  border-radius: 20px;
+  font-size: 13px;
+  padding: 4px 10px;
+}
+.ed #ed-tag {
+  flex: 1 1 100px;
+  margin: 0;
+  border: none;
+  box-shadow: none;
+  outline: none;
+  padding: 4px;
+}
+.ed button.ed-option {
+  width: 100%;
+  border: none;
+  justify-content: space-between;
+  display: flex;
+}
+.ed-option[aria-pressed='true'],
+.ed-option:hover {
+  background: #eef1fc;
+}
+.ed .ed-danger,
+.ed [role='alert'] {
+  color: #b3261e;
+}
+.ed .ed-delete {
+  background: #b3261e;
+  color: white;
+}
+.ed dialog {
+  border: 0;
+  padding: 28px;
+  width: min(480px, 94vw);
+  border-radius: 16px;
+  box-shadow: 0 20px 64px #15152433;
+}
+.ed dialog::backdrop {
+  background: #15152466;
+}
+.ed dialog h2 {
+  font-size: 20px;
+  margin-top: 0;
+}
+.ed dialog textarea {
+  margin-bottom: 12px;
+}
+.ed-actions {
+  margin: 24px 0 10px;
+  justify-content: end;
+}
+.ed-fill .panel {
+  overflow: auto;
+  margin-top: 24px;
+  padding: 0;
+}
+.ed-fill table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 760px;
+  text-align: left;
+  font-size: 14px;
+}
+.ed-fill th {
+  background: #f9f8f5;
+  color: #55555e;
+}
+.ed-fill td,
+.ed-fill th {
+  padding: 14px;
+  border-bottom: 1px solid #eceae4;
+}
+.ed-fill td:first-child {
+  white-space: nowrap;
+}
+.ed-fill td:last-child {
+  width: 20%;
+  overflow-wrap: anywhere;
+}
+.ed-fill td a {
+  display: block;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ed-fill input {
+  width: 100%;
+  min-width: 120px;
+}
