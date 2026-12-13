@@ -8,6 +8,7 @@ import {
   youtubeCollection,
   exclusionLabels,
   clearedExclusion,
+  guessed,
   type Exclusion,
   UnavailableVideo,
   needsFill,
@@ -16,6 +17,7 @@ import {
   type Entry,
   type Props,
 } from '../../model'
+import { ClaudeFill, fillBatch, queue, requestPath, useBatches, workload } from '../metadata/ClaudeFill'
 import './edit.css'
 
 type DetailProps = Props & {
@@ -109,7 +111,7 @@ export function Detail({ entry, fresh, records, open, save, back, remove }: Deta
       try {
         const info = await lookup(initial.entry.url)
         if (cancelled) return
-        const result = await initial.save({ ...initial.entry, ...info })
+        const result = await initial.save({ ...initial.entry, ...guessed(info) })
         if (cancelled) return
         setSaved(result)
         setDraft(result)
@@ -293,7 +295,7 @@ export function Detail({ entry, fresh, records, open, save, back, remove }: Deta
               onClick={() =>
                 run(async () => {
                   const info = await lookup(draft.url)
-                  setDraft({ ...draft, ...info, ...clearedExclusion })
+                  setDraft({ ...draft, ...guessed(info), ...clearedExclusion })
                   setAuto(info)
                   setNotice('取得結果を反映しました。内容を確認して保存してください。')
                 })
@@ -458,7 +460,33 @@ export function Detail({ entry, fresh, records, open, save, back, remove }: Deta
 
 type Action = 'fill' | 'check'
 
-export function Fill({ records, save, open }: Props) {
+const tones: Record<string, 'info' | 'warn' | undefined> = {
+  取得済み: 'info',
+  取得可能: 'info',
+  保存済み: 'info',
+  手入力が必要: 'warn',
+  未補完: 'warn',
+  手入力のみ: undefined,
+  '確認中…': undefined,
+  '保存中…': undefined,
+}
+
+/** Shows a row's state as a pill, with failure details and notes underneath. */
+function State({ text, note }: { text: string; note?: string }) {
+  const known = text in tones
+  const failed = text.startsWith('保存失敗')
+  return (
+    <div className="ed-state">
+      <span className="pill" data-tone={known ? tones[text] : 'danger'}>
+        {known ? text : failed ? '保存失敗' : '取得失敗'}
+      </span>
+      {!known && <small role="alert">{failed ? text.replace(/^保存失敗\s*/, '') : text}</small>}
+      {note && <small>{note}</small>}
+    </div>
+  )
+}
+
+export function Fill({ records, save, open, reload }: Props) {
   const [batch, setBatch] = useState<Action | null>(null)
   const [summary, setSummary] = useState('')
   const [status, setStatus] = useState<Record<number, string>>({})
@@ -467,7 +495,11 @@ export function Fill({ records, save, open }: Props) {
   const [limit, setLimit] = useState(50)
   const [missingLimit, setMissingLimit] = useState(50)
   const [filter, setFilter] = useState<'all' | Exclusion>('all')
+  const [requested, setRequested] = useState(0)
+  const [notes, setNotes] = useState<Record<number, string>>({})
+  const batches = useBatches(requested)
   const missingSection = useRef<HTMLElement>(null)
+  const claudeSection = useRef<HTMLElement>(null)
   const writes = useRef(new Map<number, Promise<string>>())
   const active = useRef(true)
   const stop = useRef(false)
@@ -494,8 +526,13 @@ export function Fill({ records, save, open }: Props) {
   const busy = !!batch || restoring !== undefined
   const blocked = busy || !!Object.keys(drafts).length
   const targets = pending.filter((e) => service(e.url) === 'YouTube')
+  const claudeWork = batches.list.reduce((n, p) => n + workload(p), 0)
   function report(id: number, text: string) {
     setStatus((prev) => ({ ...prev, [id]: text }))
+  }
+  function jump(section: HTMLElement | null) {
+    section?.focus({ preventScroll: true })
+    section?.scrollIntoView()
   }
 
   async function restore(e: Entry) {
@@ -515,10 +552,13 @@ export function Fill({ records, save, open }: Props) {
     stop.current = false
     setBatch(action)
     setStatus({})
+    setNotes({})
     const checking = action === 'check'
+    const claude = fillBatch(new Date())
     let success = 0,
       moved = 0,
-      done = 0
+      done = 0,
+      queued = 0
     const unavailable = new Map<string, UnavailableVideo>()
     for (const e of targets) {
       if (!active.current || stop.current) break
@@ -543,7 +583,7 @@ export function Fill({ records, save, open }: Props) {
         } else {
           const result = await save({
             ...e,
-            ...info,
+            ...guessed(info),
             title: e.title || info.title,
             artist: e.artist || info.artist,
           })
@@ -551,6 +591,15 @@ export function Fill({ records, save, open }: Props) {
           else {
             report(e.id, '取得済み')
             success++
+            // The guess is saved either way; Claude Code only proposes corrections.
+            if (info.review?.length) {
+              const note = await queue(claude, e, info, result).then(
+                () => 'Claude Code の確認候補',
+                (error) => '確認候補に書き出せません　' + message(error),
+              )
+              if (note.startsWith('Claude')) queued++
+              setNotes((prev) => ({ ...prev, [e.id]: note }))
+            }
           }
         }
       } catch (error) {
@@ -569,8 +618,12 @@ export function Fill({ records, save, open }: Props) {
         moved +
         ' 件　要確認 ' +
         (done - success - moved) +
-        ' 件',
+        ' 件' +
+        (queued
+          ? '　推定に自信がない ' + queued + ' 件を ' + requestPath(claude) + ' に書き出しました'
+          : ''),
     )
+    if (queued) setRequested((n) => n + 1)
     setBatch(null)
   }
 
@@ -602,26 +655,26 @@ export function Fill({ records, save, open }: Props) {
 
   return (
     <section className="ed-fill">
-      <div className="ed-row">
-        <h1>
-          補完待ち <small>{pending.length} 件</small>
-        </h1>
-        {!!excluded.length && (
-          <button
-            className="link"
-            onClick={() => {
-              missingSection.current?.focus({ preventScroll: true })
-              missingSection.current?.scrollIntoView()
-            }}
-          >
-            補完対象外 {excluded.length} 件 ↓
-          </button>
-        )}
-      </div>
-      <p>「まとめて取得」は空欄だけを埋めます。「取得できるか確認」は曲名とアーティストを変更しません。</p>
-      <p className="muted">
-        アクセス拒否・動画が見つからない・再生不可の場合は、下の一覧に移し、次回から対象外にします。
-      </p>
+      <header className="ed-head">
+        <div>
+          <h1>
+            補完待ち <small>{pending.length} 件</small>
+          </h1>
+          <p className="muted">曲名かアーティストが空の記録です。YouTube の動画は URL から自動で取得できます。</p>
+        </div>
+        <nav className="ed-jump" aria-label="この画面の下の一覧">
+          {!!claudeWork && (
+            <button className="link" onClick={() => jump(claudeSection.current)}>
+              Claude Code で確認 {claudeWork} 件 ↓
+            </button>
+          )}
+          {!!excluded.length && (
+            <button className="link" onClick={() => jump(missingSection.current)}>
+              補完対象外 {excluded.length} 件 ↓
+            </button>
+          )}
+        </nav>
+      </header>
       <div className="ed-tools">
         <button className="primary" disabled={blocked || !targets.length} onClick={() => acquire('fill')}>
           まとめて取得
@@ -641,23 +694,28 @@ export function Fill({ records, save, open }: Props) {
           </button>
         )}
       </div>
+      <p className="muted">
+        {'「まとめて取得」は空欄だけを埋め、推定に自信がない記録は Claude Code の確認候補にも加えます。' +
+          '「取得できるか確認」は曲名とアーティストを変えません。' +
+          'アクセス拒否・見つからない・再生不可の動画は補完対象外に移します。'}
+      </p>
       {summary && (
         <p role="status" className="ed-status">
           {summary}
         </p>
       )}
       {!rows.length ? (
-        <p>補完待ちの記録はありません。</p>
+        <p className="ed-note">補完待ちの記録はありません。</p>
       ) : (
-        <div className="panel">
+        <div className="ed-table">
           <table>
             <thead>
               <tr>
-                <th>記録日</th>
-                <th>URL</th>
-                <th>曲名</th>
-                <th>アーティスト</th>
-                <th>状態</th>
+                <th scope="col">記録日</th>
+                <th scope="col">URL</th>
+                <th scope="col">曲名</th>
+                <th scope="col">アーティスト</th>
+                <th scope="col">状態</th>
               </tr>
             </thead>
             <tbody>
@@ -665,7 +723,7 @@ export function Fill({ records, save, open }: Props) {
                 const row = drafts[e.id] ?? e
                 return (
                   <tr key={e.id}>
-                    <td>{date(e.created_at)}</td>
+                    <td className="ed-date">{date(e.created_at)}</td>
                     <td>
                       <a href={e.url} title={e.url} target="_blank" rel="noreferrer">
                         {e.url.replace(/^https?:\/\/(www\.)?/, '')}
@@ -690,7 +748,12 @@ export function Fill({ records, save, open }: Props) {
                         />
                       </td>
                     ))}
-                    <td>{status[e.id] || (service(e.url) === 'YouTube' ? '未補完' : '手入力のみ')}</td>
+                    <td>
+                      <State
+                        text={status[e.id] || (service(e.url) === 'YouTube' ? '未補完' : '手入力のみ')}
+                        note={notes[e.id]}
+                      />
+                    </td>
                   </tr>
                 )
               })}
@@ -702,13 +765,28 @@ export function Fill({ records, save, open }: Props) {
         <button onClick={() => setLimit(limit + 50)}>さらに表示（残り {rows.length - limit} 件）</button>
       )}
       {!!rows.length && (
-        <p className="muted">
-          入力欄から離れると保存されます。曲名とアーティストがそろうと次回の補完対象から外れます。
+        <p className="muted ed-note">
+          表の中で直接書き直せます。入力欄から離れると保存され、曲名とアーティストがそろうと次回の補完対象から外れます。
         </p>
       )}
+      <ClaudeFill
+        records={records}
+        open={open}
+        reload={reload}
+        batches={batches}
+        disabled={blocked}
+        sectionRef={claudeSection}
+      />
       {!!excluded.length && (
-        <section className="ed-missing" ref={missingSection} tabIndex={-1} aria-labelledby="missing-heading">
-          <h2 id="missing-heading">補完対象外　{excluded.length} 件</h2>
+        <section
+          className="ed-sub ed-missing"
+          ref={missingSection}
+          tabIndex={-1}
+          aria-labelledby="missing-heading"
+        >
+          <h2 id="missing-heading">
+            補完対象外　<small>{excluded.length} 件</small>
+          </h2>
           <p className="muted">
             「再生不可」は YouTube
             が再生できないと表示した動画です。「アクセス拒否」は動画情報を取得できず、再生できるかは不明です。
@@ -738,7 +816,7 @@ export function Fill({ records, save, open }: Props) {
                 <li key={e.id}>
                   <span>
                     <time dateTime={e.created_at}>{date(e.created_at)}</time>
-                    <span className="ed-reason" data-forbidden={e.videoForbidden}>
+                    <span className="pill" data-tone={e.videoForbidden ? 'warn' : undefined}>
                       {exclusionLabel(e)}
                     </span>
                   </span>

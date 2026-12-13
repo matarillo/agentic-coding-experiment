@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"database/sql"
+	"musiclog/internal/claudefill"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -16,7 +17,7 @@ func TestRoutes(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	handler := New(db, fstest.MapFS{"index.html": {Data: []byte("musiclog")}})
+	handler := New(db, fstest.MapFS{"index.html": {Data: []byte("musiclog")}}, claudefill.Dir(t.TempDir()))
 	for path, want := range map[string]int{
 		"/":            http.StatusOK,
 		"/api/health":  http.StatusNoContent,

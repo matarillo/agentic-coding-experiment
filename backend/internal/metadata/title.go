@@ -14,6 +14,13 @@ var suffix = regexp.MustCompile(`(?i)\s*[（(【\[][^）)】\]]*(official|music 
 var quotes = map[rune]rune{'「': '」', '『': '』', '〈': '〉', '《': '》', '“': '”', '"': '"', '＂': '＂', '｢': '｣', '【': '】'}
 
 func parse(title, author string) Info {
+	info := guess(title, author)
+	info.Channel = author
+	info.Review = Review(title, author, info.Title, info.Artist)
+	return info
+}
+
+func guess(title, author string) Info {
 	clean := strings.TrimSpace(title)
 	info := Info{Source: title, Artist: strings.TrimSuffix(author, " - Topic")}
 	if artist, song, ok := quotedSong(clean); ok {

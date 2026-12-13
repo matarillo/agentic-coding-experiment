@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"database/sql"
 	"encoding/json"
+	"musiclog/internal/claudefill"
 	"net/http/httptest"
 	"os"
 	"strings"
@@ -31,7 +32,7 @@ func TestLocalFacebookExport(t *testing.T) {
 	}
 	db.SetMaxOpenConns(1)
 	defer db.Close()
-	h := New(db, fstest.MapFS{})
+	h := New(db, fstest.MapFS{}, claudefill.Dir(t.TempDir()))
 	preview := httptest.NewRecorder()
 	h.ServeHTTP(preview, httptest.NewRequest("POST", "/api/preview", file))
 	if preview.Code != 200 {

@@ -8,6 +8,7 @@ import (
 	"io"
 	"io/fs"
 	"log"
+	"musiclog/internal/claudefill"
 	"musiclog/internal/imports"
 	"musiclog/internal/metadata"
 	"musiclog/internal/records"
@@ -16,7 +17,8 @@ import (
 	"time"
 )
 
-func New(db *sql.DB, assets fs.FS) http.Handler {
+// New serves the API and the built screens. Files for Claude Code are kept in fill.
+func New(db *sql.DB, assets fs.FS, fill claudefill.Dir) http.Handler {
 	mux := http.NewServeMux()
 	if err := records.Init(db); err != nil {
 		panic(err)
@@ -90,6 +92,54 @@ func New(db *sql.DB, assets fs.FS) http.Handler {
 		err := records.Save(db, list, true)
 		respond(w, list, err)
 	})
+	mux.HandleFunc("GET /api/claude-fill", func(w http.ResponseWriter, r *http.Request) {
+		batches, err := fill.Batches()
+		list := []claudefill.Preview{}
+		for _, batch := range batches {
+			if err != nil {
+				break
+			}
+			var p claudefill.Preview
+			if p, err = fill.Preview(db, batch); err == nil {
+				p.Rows = nil
+				list = append(list, p)
+			}
+		}
+		respondFill(w, list, err)
+	})
+	mux.HandleFunc("GET /api/claude-fill/{batch}", func(w http.ResponseWriter, r *http.Request) {
+		p, err := fill.Preview(db, r.PathValue("batch"))
+		respondFill(w, p, err)
+	})
+	mux.HandleFunc("POST /api/claude-fill/{batch}/requests", func(w http.ResponseWriter, r *http.Request) {
+		var items []claudefill.Item
+		if !decode(w, r, &items) {
+			return
+		}
+		batch := r.PathValue("batch")
+		err := fill.Append(batch, items)
+		respondFill(w, map[string]string{"path": fill.RequestPath(batch)}, err)
+	})
+	mux.HandleFunc("POST /api/claude-fill/{batch}/apply", func(w http.ResponseWriter, r *http.Request) {
+		var body struct{ IDs []int64 }
+		if !decode(w, r, &body) {
+			return
+		}
+		if body.IDs == nil {
+			body.IDs = []int64{}
+		}
+		batch := r.PathValue("batch")
+		n, err := fill.Apply(db, batch, body.IDs)
+		if err != nil {
+			respondFill(w, nil, err)
+			return
+		}
+		p, err := fill.Preview(db, batch)
+		respondFill(w, struct {
+			Applied int                `json:"applied"`
+			Preview claudefill.Preview `json:"preview"`
+		}{n, p}, err)
+	})
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
 		defer cancel()
@@ -112,6 +162,21 @@ func decode(w http.ResponseWriter, r *http.Request, v any) bool {
 	}
 	return true
 }
+
+// File problems are reported as written, since the operator can fix them.
+func respondFill(w http.ResponseWriter, v any, err error) {
+	if errors.Is(err, claudefill.ErrBatch) || errors.Is(err, claudefill.ErrNoRequest) {
+		http.Error(w, err.Error(), http.StatusNotFound)
+		return
+	}
+	if err != nil {
+		log.Print(err)
+		http.Error(w, "Claude Code 用のファイルを処理できませんでした: "+err.Error(), 500)
+		return
+	}
+	respond(w, v, nil)
+}
+
 func respond(w http.ResponseWriter, v any, err error) {
 	switch {
 	case errors.Is(err, records.Invalid):

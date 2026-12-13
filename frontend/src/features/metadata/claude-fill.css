@@ -1,0 +1,112 @@
+/* Each batch is a card: a header, then the command or the proposals, then actions. */
+.cf-batch {
+  padding: 0;
+  overflow: hidden;
+}
+.cf-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 16px 20px;
+}
+.cf-head > div:first-child {
+  flex: 1 1 200px;
+}
+.cf-head small {
+  display: block;
+}
+.cf-id {
+  font-family: monospace;
+  font-size: 12px;
+}
+.cf-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cf-command,
+.cf-foot {
+  padding: 16px 20px;
+  border-top: 1px solid #eceae4;
+}
+.cf-command .ed-tools {
+  margin: 8px 0 0;
+}
+.cf-command code {
+  flex: 1 1 320px;
+  background: #f4f3ef;
+  border: 1px solid #e2e0da;
+  border-radius: 9px;
+  padding: 9px 14px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.cf-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 16px;
+}
+.cf-foot p {
+  margin-right: auto;
+  font-size: 14px;
+}
+.cf-foot p[role='status'] {
+  color: #1a2c80;
+}
+/* Inside a card the table only needs a top rule. */
+.cf-batch .ed-table {
+  border: 0;
+  border-top: 1px solid #eceae4;
+  border-radius: 0;
+}
+.cf-batch .ed-table td {
+  vertical-align: top;
+}
+.cf-batch .ed-table th:first-child,
+.cf-batch .ed-table td:first-child {
+  width: 3.5em;
+  text-align: center;
+}
+.cf-batch .ed-table td:last-child {
+  width: 22%;
+}
+.cf-batch .ed-table td a {
+  max-width: 300px;
+}
+.cf-batch input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin: 3px 0 0;
+}
+.cf-pair {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  margin: 0;
+}
+.cf-pair dt {
+  color: #55555e;
+  font-size: 12px;
+  line-height: 1.9;
+}
+.cf-pair dd {
+  margin: 0;
+}
+.cf-pair dd:first-of-type {
+  color: #55555e;
+}
+.cf ins {
+  text-decoration: none;
+  background: #dce3f9;
+  color: #1a2c80;
+  padding: 0 3px;
+  border-radius: 4px;
+}
+.cf tr[data-status='conflict'],
+.cf tr[data-status='done'],
+.cf tr[data-status='missing'] {
+  color: #77777e;
+}

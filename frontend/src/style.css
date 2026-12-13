@@ -84,6 +84,32 @@ small {
 [role='alert'] {
   color: #a32621;
 }
+/* Status labels shared by every screen: neutral by default, toned by meaning. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: #eeece6;
+  color: #55555e;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.pill[data-tone='info'] {
+  background: #dce3f9;
+  color: #1a2c80;
+}
+.pill[data-tone='warn'] {
+  background: #fcefd9;
+  color: #7a4300;
+}
+.pill[data-tone='danger'] {
+  background: #fbe4e2;
+  color: #a32621;
+}
 .panel {
   background: white;
   border: 1px solid #e2e0da;

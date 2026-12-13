@@ -14,9 +14,11 @@ import (
 )
 
 type Info struct {
-	Title  string `json:"title"`
-	Artist string `json:"artist"`
-	Source string `json:"sourceTitle"`
+	Title   string   `json:"title"`
+	Artist  string   `json:"artist"`
+	Source  string   `json:"sourceTitle"`
+	Channel string   `json:"channel"`
+	Review  []string `json:"review,omitempty"`
 }
 
 var video = regexp.MustCompile("^[a-zA-Z0-9_-]{11}$")

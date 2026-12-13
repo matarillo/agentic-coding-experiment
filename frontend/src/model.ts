@@ -19,6 +19,7 @@ export interface Props {
   open: (e: Entry) => void
   navigate: (page: Page, value?: string) => void
   save: (e: Entry) => Promise<Entry>
+  reload: () => Promise<void>
 }
 export const normalize = (s: string) => s.trim().normalize('NFKC').toLowerCase()
 export function month(date: string) {
@@ -120,9 +121,16 @@ export async function request<T>(path: string, method = 'GET', data?: unknown): 
   if (!response.ok) throw new Error((await response.text()).trim() || '通信に失敗しました')
   return response.json()
 }
+export interface Metadata extends Pick<Entry, 'title' | 'artist' | 'sourceTitle'> {
+  channel: string
+  /** Reasons to doubt the guessed song and artist; see backend/internal/metadata/review.go. */
+  review?: string[]
+}
 export async function lookup(url: string) {
   const collection = youtubeCollection(url)
   if (collection) throw new Error(exclusionLabels[collection] + 'の URL からは動画情報を取得できません。')
   if (service(url) !== 'YouTube') throw new Error(service(url) + ' は自動取得に未対応です')
-  return request<Pick<Entry, 'title' | 'artist' | 'sourceTitle'>>('metadata', 'POST', { url })
+  return request<Metadata>('metadata', 'POST', { url })
 }
+/** The fields of a lookup result that are stored in a record. */
+export const guessed = ({ title, artist, sourceTitle }: Metadata) => ({ title, artist, sourceTitle })

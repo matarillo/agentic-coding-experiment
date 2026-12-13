@@ -21,6 +21,9 @@ function App() {
       })
       .catch(() => setStatus('記録を読み込めません。サーバーを確認し、再読み込みしてください。'))
   }, [])
+  async function reload() {
+    setRecords(await request<Entry[]>('records'))
+  }
   function navigate(next: Page, initial = '') {
     setPage(next)
     setValue(initial)
@@ -50,7 +53,7 @@ function App() {
       [...added, ...old].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)),
     )
   }
-  const props: Props = { records, navigate, open: (e) => open(e), save }
+  const props: Props = { records, navigate, open: (e) => open(e), save, reload }
   const pending = records.filter(needsFill).length
   if (status) return <main role="status">{status}</main>
   return (

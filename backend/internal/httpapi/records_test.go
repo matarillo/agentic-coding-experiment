@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"database/sql"
 	"encoding/json"
+	"musiclog/internal/claudefill"
 	"musiclog/internal/records"
 	"net/http/httptest"
 	"testing"
@@ -18,7 +19,7 @@ func TestRecords(t *testing.T) {
 	}
 	db.SetMaxOpenConns(1)
 	defer db.Close()
-	h := New(db, fstest.MapFS{})
+	h := New(db, fstest.MapFS{}, claudefill.Dir(t.TempDir()))
 	call := func(method, path string, in any, want int, out any) {
 		t.Helper()
 		b, ok := in.([]byte)
