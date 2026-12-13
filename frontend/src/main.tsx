@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './style.css'
-import { request, type Entry, type Page, type Props } from './model'
+import { needsFill, request, type Entry, type Page, type Props } from './model'
 import Home from './features/search/Home'
 import { Period, Artist } from './features/search/Browse'
 import { Detail, Fill } from './features/records/Edit'
@@ -51,7 +51,7 @@ function App() {
     )
   }
   const props: Props = { records, navigate, open: (e) => open(e), save }
-  const pending = records.filter((r) => !r.artist || !r.title).length
+  const pending = records.filter(needsFill).length
   if (status) return <main role="status">{status}</main>
   return (
     <>

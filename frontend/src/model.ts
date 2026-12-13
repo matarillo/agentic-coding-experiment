@@ -8,6 +8,7 @@ export interface Entry {
   updated_at: string
   sourceTitle: string
   importKey: string
+  videoMissing: boolean
   tags: string[]
 }
 export type Page = 'home' | 'period' | 'artist' | 'fill' | 'import'
@@ -45,12 +46,17 @@ export function service(url: string) {
     return 'リンク'
   }
 }
+export const incomplete = (e: Entry) => !e.title.trim() || !e.artist.trim()
+export const needsFill = (e: Entry) => !e.videoMissing && incomplete(e)
+export class MissingVideo extends Error {}
+
 export async function request<T>(path: string, method = 'GET', data?: unknown): Promise<T> {
   const response = await fetch('/api/' + path, {
     method,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   })
+  if (path === 'metadata' && response.status === 410) throw new MissingVideo((await response.text()).trim())
   if (!response.ok) throw new Error((await response.text()).trim() || '通信に失敗しました')
   return response.json()
 }

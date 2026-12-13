@@ -18,6 +18,7 @@ type Info struct {
 }
 
 var video = regexp.MustCompile("^[a-zA-Z0-9_-]{11}$")
+var ErrMissing = errors.New("YouTube で動画が見つかりませんでした")
 var suffix = regexp.MustCompile(`(?i)\s*[（(【\[][^）)】\]]*(official|music video|mv|lyrics|audio|公式)[^）)】\]]*[）)】\]]\s*$`)
 
 // VideoID identifies the video independently of the share URL format.
@@ -80,12 +81,19 @@ func Lookup(ctx context.Context, raw string) (Info, error) {
 		return Info{}, failed
 	}
 	defer resp.Body.Close()
+	return readInfo(resp)
+}
+
+func readInfo(resp *http.Response) (Info, error) {
+	if resp.StatusCode == http.StatusNotFound || resp.StatusCode == http.StatusGone {
+		return Info{}, ErrMissing
+	}
 	var data struct {
 		Title  string
 		Author string `json:"author_name"`
 	}
 	if resp.StatusCode != 200 || json.NewDecoder(resp.Body).Decode(&data) != nil || data.Title == "" {
-		return Info{}, failed
+		return Info{}, errors.New("YouTube から情報を取得できませんでした。時間をおいて再試行してください")
 	}
 	return parse(data.Title, data.Author), nil
 }

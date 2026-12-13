@@ -49,6 +49,10 @@ func New(db *sql.DB, assets fs.FS) http.Handler {
 			return
 		}
 		info, err := metadata.Lookup(r.Context(), e.URL)
+		if errors.Is(err, metadata.ErrMissing) {
+			http.Error(w, err.Error(), http.StatusGone)
+			return
+		}
 		if err != nil {
 			http.Error(w, err.Error(), 422)
 			return

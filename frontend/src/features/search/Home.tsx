@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { counts, month, normalize, service, type Entry, type Props } from '../../model'
+import { counts, incomplete, needsFill, month, normalize, service, type Entry, type Props } from '../../model'
 import './home.css'
 
 type Capture = (url: string) => Promise<void>
@@ -370,7 +370,7 @@ export default function Home({
   const [oldest, setOldest] = useState(false)
   const [allTags, expand] = useState(false)
   const filtered = !!(period || tags.length || term)
-  const pending = records.filter((r) => !r.title || !r.artist).length
+  const pending = records.filter(needsFill).length
   function add(tag: string) {
     if (!tags.includes(tag)) setTags([...tags, tag])
   }
@@ -509,9 +509,12 @@ export default function Home({
                         <button className="h-title" onClick={() => open(r)}>
                           {r.title ? highlight(r.title, term) : r.url}
                         </button>
-                        {(!r.title || !r.artist) && (
-                          <button className="h-incomplete" onClick={() => navigate('fill')}>
-                            未補完
+                        {incomplete(r) && (
+                          <button
+                            className="h-incomplete"
+                            onClick={() => (r.videoMissing ? open(r) : navigate('fill'))}
+                          >
+                            {r.videoMissing ? '動画なし' : '未補完'}
                           </button>
                         )}
                         {r.artist && (

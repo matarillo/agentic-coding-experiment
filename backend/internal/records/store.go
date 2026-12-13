@@ -12,16 +12,17 @@ import (
 )
 
 type Entry struct {
-	ID        int64     `json:"id"`
-	URL       string    `json:"url"`
-	Title     string    `json:"title"`
-	Artist    string    `json:"artist"`
-	Memo      string    `json:"memo"`
-	Created   time.Time `json:"created_at"`
-	Updated   time.Time `json:"updated_at"`
-	Source    string    `json:"sourceTitle"`
-	ImportKey string    `json:"importKey"`
-	Tags      []string  `json:"tags"`
+	ID           int64     `json:"id"`
+	URL          string    `json:"url"`
+	Title        string    `json:"title"`
+	Artist       string    `json:"artist"`
+	Memo         string    `json:"memo"`
+	Created      time.Time `json:"created_at"`
+	Updated      time.Time `json:"updated_at"`
+	Source       string    `json:"sourceTitle"`
+	ImportKey    string    `json:"importKey"`
+	VideoMissing bool      `json:"videoMissing"`
+	Tags         []string  `json:"tags"`
 }
 
 func Init(db *sql.DB) error {
@@ -29,16 +30,27 @@ func Init(db *sql.DB) error {
  CREATE TABLE IF NOT EXISTS records(
  id INTEGER PRIMARY KEY AUTOINCREMENT, url TEXT NOT NULL, title TEXT NOT NULL,
  artist TEXT NOT NULL,memo TEXT NOT NULL,created_at DATETIME NOT NULL,
- updated_at DATETIME NOT NULL, source_title TEXT NOT NULL, import_key TEXT UNIQUE);
+ updated_at DATETIME NOT NULL, source_title TEXT NOT NULL, import_key TEXT UNIQUE,
+ video_missing INTEGER NOT NULL DEFAULT 0);
  CREATE TABLE IF NOT EXISTS tags(
  record_id INTEGER REFERENCES records(id) ON DELETE CASCADE,
  name TEXT NOT NULL, PRIMARY KEY(record_id,name));`)
+	if err != nil {
+		return err
+	}
+	var exists bool
+	if err := db.QueryRow("SELECT EXISTS(SELECT 1 FROM pragma_table_info('records') WHERE name='video_missing')").Scan(&exists); err != nil {
+		return err
+	}
+	if !exists {
+		_, err = db.Exec("ALTER TABLE records ADD COLUMN video_missing INTEGER NOT NULL DEFAULT 0")
+	}
 	return err
 }
 
 func List(db *sql.DB) ([]Entry, error) {
 	rows, err := db.Query(`SELECT id,url,title,artist,memo,created_at,updated_at,source_title,
- coalesce(import_key,''),coalesce(tags.name,'') FROM records LEFT JOIN tags ON id=record_id
+ coalesce(import_key,''),video_missing,coalesce(tags.name,'') FROM records LEFT JOIN tags ON id=record_id
  ORDER BY created_at DESC,id DESC,tags.rowid`)
 	if err != nil {
 		return nil, err
@@ -48,7 +60,7 @@ func List(db *sql.DB) ([]Entry, error) {
 	for rows.Next() {
 		var e Entry
 		var tag string
-		if err := rows.Scan(&e.ID, &e.URL, &e.Title, &e.Artist, &e.Memo, &e.Created, &e.Updated, &e.Source, &e.ImportKey, &tag); err != nil {
+		if err := rows.Scan(&e.ID, &e.URL, &e.Title, &e.Artist, &e.Memo, &e.Created, &e.Updated, &e.Source, &e.ImportKey, &e.VideoMissing, &tag); err != nil {
 			return nil, err
 		}
 		if len(list) == 0 || list[len(list)-1].ID != e.ID {
@@ -108,6 +120,7 @@ func Save(db *sql.DB, list []Entry, importing bool) error {
 		if e.ID == 0 || importing {
 			var key any
 			e.ImportKey = ""
+			e.VideoMissing = false
 			if importing {
 				if e.Created.IsZero() || e.Created.Year() < 2004 || e.Created.After(now.AddDate(0, 0, 1)) {
 					return fmt.Errorf("invalid post date")
@@ -132,7 +145,8 @@ func Save(db *sql.DB, list []Entry, importing bool) error {
 			}
 		} else {
 			var updated time.Time
-			err := tx.QueryRow("SELECT created_at,updated_at,coalesce(import_key,'') FROM records WHERE id=?", e.ID).Scan(&e.Created, &updated, &e.ImportKey)
+			var oldURL string
+			err := tx.QueryRow("SELECT created_at,updated_at,coalesce(import_key,''),url FROM records WHERE id=?", e.ID).Scan(&e.Created, &updated, &e.ImportKey, &oldURL)
 			if errors.Is(err, sql.ErrNoRows) {
 				return Conflict
 			}
@@ -145,7 +159,10 @@ func Save(db *sql.DB, list []Entry, importing bool) error {
 			if !now.After(updated) {
 				now = updated.Add(time.Nanosecond)
 			}
-			if _, err := tx.Exec("UPDATE records SET url=?,title=?,artist=?,memo=?,source_title=?,updated_at=? WHERE id=?", e.URL, e.Title, e.Artist, e.Memo, e.Source, now, e.ID); err != nil {
+			if oldURL != e.URL {
+				e.VideoMissing = false
+			}
+			if _, err := tx.Exec("UPDATE records SET url=?,title=?,artist=?,memo=?,source_title=?,video_missing=?,updated_at=? WHERE id=?", e.URL, e.Title, e.Artist, e.Memo, e.Source, e.VideoMissing, now, e.ID); err != nil {
 				return err
 			}
 			if _, err := tx.Exec("DELETE FROM tags WHERE record_id=?", e.ID); err != nil {

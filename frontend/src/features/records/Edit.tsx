@@ -1,5 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { counts, lookup, normalize, type Entry, type Props } from '../../model'
+import {
+  counts,
+  incomplete,
+  lookup,
+  MissingVideo,
+  needsFill,
+  normalize,
+  service,
+  type Entry,
+  type Props,
+} from '../../model'
 import './edit.css'
 
 type DetailProps = Props & {
@@ -205,6 +215,12 @@ export function Detail({ entry, fresh, records, open, save, back, remove }: Deta
           {busy ? '処理中…' : notice}
         </div>
       )}
+      {draft.videoMissing && (
+        <p className="ed-status">
+          動画が見つからなかったため、一括処理の対象外です。URL
+          を修正するか、再取得に成功して保存すると対象外の設定が解除されます。
+        </p>
+      )}
       {duplicate && (
         <div className="ed-row">
           この URL は {date(duplicate.created_at)} にも記録しています
@@ -255,7 +271,7 @@ export function Detail({ entry, fresh, records, open, save, back, remove }: Deta
             onClick={() =>
               run(async () => {
                 const info = await lookup(draft.url)
-                setDraft({ ...draft, ...info })
+                setDraft({ ...draft, ...info, videoMissing: false })
                 setAuto(info)
                 setNotice('取得結果を反映しました。内容を確認して保存してください。')
               })
@@ -417,62 +433,112 @@ export function Detail({ entry, fresh, records, open, save, back, remove }: Deta
   )
 }
 
-const incomplete = (e: Entry) => !e.title.trim() || !e.artist.trim()
+type Action = 'fill' | 'check'
 
-export function Fill({ records, save }: Props) {
-  const [batch, setBatch] = useState(false)
+export function Fill({ records, save, open }: Props) {
+  const [batch, setBatch] = useState<Action | null>(null)
   const [summary, setSummary] = useState('')
   const [status, setStatus] = useState<Record<number, string>>({})
   const [drafts, setDrafts] = useState<Record<number, Entry>>({})
+  const [restoring, setRestoring] = useState<number>()
+  const [limit, setLimit] = useState(50)
+  const [missingLimit, setMissingLimit] = useState(50)
+  const missingSection = useRef<HTMLElement>(null)
   const writes = useRef(new Map<number, Promise<string>>())
   const active = useRef(true)
+  const stop = useRef(false)
   useEffect(() => {
     active.current = true
     return () => {
       active.current = false
     }
   }, [])
-  const pending = records.filter(incomplete)
-  const rows = records.filter((e) => incomplete(e) || status[e.id] === '取得済み' || drafts[e.id])
+  const pending = records.filter(needsFill)
+  const missing = records.filter((e) => e.videoMissing)
+  const rows = records.filter(
+    (e) => !e.videoMissing && (incomplete(e) || status[e.id] === '取得済み' || drafts[e.id]),
+  )
+  const busy = !!batch || restoring !== undefined
+  const blocked = busy || !!Object.keys(drafts).length
+  const targets = pending.filter((e) => service(e.url) === 'YouTube')
   function report(id: number, text: string) {
     setStatus((prev) => ({ ...prev, [id]: text }))
   }
 
-  async function acquire() {
-    setBatch(true)
-    setSummary('')
+  async function restore(e: Entry) {
+    setRestoring(e.id)
+    try {
+      await save({ ...e, videoMissing: false })
+      report(e.id, '')
+      setSummary(incomplete(e) ? '1 件を補完待ちに戻しました。' : '対象外の設定を解除しました。')
+    } catch (error) {
+      report(e.id, '保存失敗　' + message(error))
+    } finally {
+      setRestoring(undefined)
+    }
+  }
+
+  async function acquire(action: Action) {
+    stop.current = false
+    setBatch(action)
     setStatus({})
-    let success = 0
-    for (const e of pending) {
-      if (!active.current) return
-      report(e.id, '取得中…')
+    const checking = action === 'check'
+    let success = 0,
+      moved = 0,
+      done = 0
+    const absent = new Set<string>()
+    for (const e of targets) {
+      if (!active.current || stop.current) break
+      setSummary((checking ? '動画を確認中' : '取得中') + '　' + (done + 1) + ' / ' + targets.length + ' 件')
+      report(e.id, '確認中…')
       try {
-        const info = await lookup(e.url)
+        const info = absent.has(e.url)
+          ? null
+          : await lookup(e.url).catch((error) => {
+              if (!(error instanceof MissingVideo)) throw error
+              absent.add(e.url)
+              return null
+            })
         if (!active.current) return
-        const result = await save({
-          ...e,
-          ...info,
-          title: e.title || info.title,
-          artist: e.artist || info.artist,
-        })
-        if (incomplete(result)) report(e.id, '手入力が必要')
-        else {
-          report(e.id, '取得済み')
+        if (!info) {
+          await save({ ...e, videoMissing: true })
+          report(e.id, '')
+          moved++
+        } else if (checking) {
+          report(e.id, '動画あり')
           success++
+        } else {
+          const result = await save({
+            ...e,
+            ...info,
+            title: e.title || info.title,
+            artist: e.artist || info.artist,
+          })
+          if (incomplete(result)) report(e.id, '手入力が必要')
+          else {
+            report(e.id, '取得済み')
+            success++
+          }
         }
       } catch (error) {
-        report(e.id, '手入力が必要　' + message(error))
+        report(e.id, message(error))
       }
+      done++
     }
+    if (!active.current) return
     setSummary(
-      pending.length +
-        ' 件の自動取得が終わりました。' +
+      (done < targets.length ? '中断しました。' : '') +
+        done +
+        ' 件を処理　' +
+        (checking ? '動画あり ' : '取得済み ') +
         success +
-        ' 件は取得して保存済み、' +
-        (pending.length - success) +
-        ' 件は手入力が必要です。',
+        ' 件　今回の移動 ' +
+        moved +
+        ' 件　要確認 ' +
+        (done - success - moved) +
+        ' 件',
     )
-    setBatch(false)
+    setBatch(null)
   }
 
   function commit(draft: Entry, lastSaved: string) {
@@ -504,17 +570,43 @@ export function Fill({ records, save }: Props) {
   return (
     <section className="ed-fill">
       <div className="ed-row">
-        <div>
-          <h1>補完待ち</h1>曲名かアーティストが空の記録です。URL から自動で取得できます（今は YouTube
-          に対応）。
-        </div>
-        <button
-          className="primary"
-          disabled={batch || !pending.length || !!Object.keys(drafts).length}
-          onClick={acquire}
-        >
-          {batch ? '取得中…' : (summary ? 'もう一度' : '') + 'まとめて取得'}
+        <h1>
+          補完待ち <small>{pending.length} 件</small>
+        </h1>
+        {!!missing.length && (
+          <button
+            className="link"
+            onClick={() => {
+              missingSection.current?.focus({ preventScroll: true })
+              missingSection.current?.scrollIntoView()
+            }}
+          >
+            見つからなかった動画 {missing.length} 件 ↓
+          </button>
+        )}
+      </div>
+      <p>「まとめて取得」は空欄だけを埋めます。「動画の有無を確認」は曲名とアーティストを変更しません。</p>
+      <p className="muted">
+        どちらの操作でも、見つからなかった動画は下の一覧に移し、次回から対象外にします。
+      </p>
+      <div className="ed-tools">
+        <button className="primary" disabled={blocked || !targets.length} onClick={() => acquire('fill')}>
+          まとめて取得
         </button>
+        <button disabled={blocked || !targets.length} onClick={() => acquire('check')}>
+          動画の有無を確認
+        </button>
+        {!batch && <small>対象　YouTube {targets.length} 件</small>}
+        {batch && (
+          <button
+            onClick={() => {
+              stop.current = true
+              setSummary('現在の1件が終わったら停止します。')
+            }}
+          >
+            停止
+          </button>
+        )}
       </div>
       {summary && (
         <p role="status" className="ed-status">
@@ -536,7 +628,7 @@ export function Fill({ records, save }: Props) {
               </tr>
             </thead>
             <tbody>
-              {rows.map((e) => {
+              {rows.slice(0, limit).map((e) => {
                 const row = drafts[e.id] ?? e
                 return (
                   <tr key={e.id}>
@@ -549,7 +641,7 @@ export function Fill({ records, save }: Props) {
                     {keys.map((k) => (
                       <td key={k}>
                         <input
-                          disabled={batch}
+                          disabled={busy}
                           aria-label={fields[k]}
                           value={row[k]}
                           onChange={(event) =>
@@ -565,7 +657,7 @@ export function Fill({ records, save }: Props) {
                         />
                       </td>
                     ))}
-                    <td>{status[e.id] || '未補完'}</td>
+                    <td>{status[e.id] || (service(e.url) === 'YouTube' ? '未補完' : '手入力のみ')}</td>
                   </tr>
                 )
               })}
@@ -573,9 +665,51 @@ export function Fill({ records, save }: Props) {
           </table>
         </div>
       )}
-      <p className="muted">
-        表の中で直接書き直せます。入力した内容は欄から離れると保存されます。曲名とアーティストがそろった記録は、このリストから外れます。
-      </p>
+      {rows.length > limit && (
+        <button onClick={() => setLimit(limit + 50)}>さらに表示（残り {rows.length - limit} 件）</button>
+      )}
+      {!!rows.length && (
+        <p className="muted">
+          入力欄から離れると保存されます。曲名とアーティストがそろうと次回の補完対象から外れます。
+        </p>
+      )}
+      {!!missing.length && (
+        <section className="ed-missing" ref={missingSection} tabIndex={-1} aria-labelledby="missing-heading">
+          <h2 id="missing-heading">見つからなかった動画　{missing.length} 件</h2>
+          <p className="muted">
+            記録とメモは残っています。詳細で URL
+            を修正するか、もう一度確認したい記録を補完待ちに戻してください。
+          </p>
+          <ul className="panel">
+            {missing.slice(0, missingLimit).map((e) => (
+              <li key={e.id}>
+                <time dateTime={e.created_at}>{date(e.created_at)}</time>
+                <div>
+                  {(e.title || e.artist) && (
+                    <strong>{[e.title, e.artist].filter(Boolean).join(' ／ ')}</strong>
+                  )}
+                  <a href={e.url} target="_blank" rel="noreferrer">
+                    {e.url} ↗
+                  </a>
+                  {e.memo && <small title={e.memo}>{e.memo}</small>}
+                  {status[e.id] && <p role="alert">{status[e.id]}</p>}
+                </div>
+                <button className="link" disabled={blocked} onClick={() => open(e)}>
+                  詳細を編集
+                </button>
+                <button disabled={blocked} onClick={() => restore(e)}>
+                  {restoring === e.id ? '保存中…' : incomplete(e) ? '補完待ちに戻す' : '対象外を解除'}
+                </button>
+              </li>
+            ))}
+          </ul>
+          {missing.length > missingLimit && (
+            <button onClick={() => setMissingLimit(missingLimit + 50)}>
+              さらに表示（残り {missing.length - missingLimit} 件）
+            </button>
+          )}
+        </section>
+      )}
     </section>
   )
 }
