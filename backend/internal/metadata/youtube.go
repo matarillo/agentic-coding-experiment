@@ -24,7 +24,6 @@ var ErrMissing = errors.New("YouTube で動画が見つかりませんでした"
 var ErrForbidden = errors.New("YouTube が動画情報へのアクセスを拒否しました（403）")
 var ErrUnplayable = errors.New("YouTube で動画を再生できません")
 var errNoTitle = errors.New("YouTube から動画タイトルを取得できませんでした")
-var suffix = regexp.MustCompile(`(?i)\s*[（(【\[][^）)】\]]*(official|music video|mv|lyrics|audio|公式)[^）)】\]]*[）)】\]]\s*$`)
 
 // VideoID identifies the video independently of the share URL format.
 func VideoID(raw string) string {
@@ -53,19 +52,6 @@ func VideoID(raw string) string {
 		return id
 	}
 	return ""
-}
-
-func parse(title, author string) Info {
-	clean := strings.TrimSpace(suffix.ReplaceAllString(title, ""))
-	info := Info{clean, strings.TrimSuffix(author, " - Topic"), title}
-	for _, sep := range []string{" - ", " – ", " — ", "「", "『"} {
-		if a, t, ok := strings.Cut(clean, sep); ok && a != "" && t != "" {
-			info.Artist = strings.TrimSpace(a)
-			info.Title = strings.Trim(strings.TrimSpace(t), "」』")
-			break
-		}
-	}
-	return info
 }
 
 func Lookup(ctx context.Context, raw string) (Info, error) {
