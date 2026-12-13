@@ -113,7 +113,7 @@ YouTube の `/playlist?list=再生リストID` と、動画 ID がない `/watch
 
 ### 運用の流れ
 
-1. **依頼ファイル**: 「まとめて取得」が候補を `data/claude-fill/<開始日時>-request.csv` に1件ずつ追記する。保存済みの記録から候補を探すには `backend/` で `go run ./cmd/musiclog claude-fill export` を実行する。チャンネル名は保存していないため、`channel` は動画タイトルにアーティスト名がない記録すべてに付く。以前の依頼ファイルに同じ曲名・アーティスト名で載った記録は書き出さない。`-limit 100` で件数を絞れる。
+1. **依頼ファイル**: 「まとめて取得」が候補を `data/claude-fill/<開始日時>-request.csv` に1件ずつ追記する。保存済みの記録から候補を探すには `backend/` で `go run ./cmd/musiclog claude-fill export` を実行する。チャンネル名は保存していないため、`reversed` と `channel` では判定しない。動画タイトルにアーティスト名がない記録の多くは、名義が確かな ` - Topic` チャンネルのものだからである。以前の依頼ファイルに同じ URL で載った記録は、反映・手動確認・手入力の後も書き出さない。`-limit 100` で件数を絞れる。
 2. **判定**: リポジトリで Claude Code を起動し、`/claude-fill data/claude-fill/<開始日時>-request.csv` を実行する。手順と判定方針は [.claude/skills/claude-fill/SKILL.md](../.claude/skills/claude-fill/SKILL.md) にある。Claude Code は直すべき行だけを `<開始日時>-result.csv` に書き、`apply -dry-run` で形式を確かめる。結果にない行は変更不要として扱う。
 3. **反映**: 補完待ちの画面下部「Claude Code で確認」で「内容を確認」を押し、反映する行を選ぶ。CLI では `go run ./cmd/musiclog claude-fill apply <開始日時>` で反映可能な行をすべて反映する。先に `-dry-run` で内容だけを表示できる。`claude-fill status` はファイルごとの状況を一覧する。
 

@@ -162,8 +162,10 @@ func (d Dir) Apply(db *sql.DB, batch string, ids []int64) (int, error) {
 }
 
 // Candidates finds saved YouTube records whose song or artist looks doubtful and
-// that no earlier request has listed with the same values. Channel names are not
-// stored, so channel-based checks are skipped and every field may be proposed.
+// that no earlier request has listed with the same URL. Applied, skipped and
+// hand-edited records are therefore not sent again. Channel names are not
+// stored, so channel-based checks are skipped: an artist missing from the video
+// title usually came from a reliable "- Topic" channel. Every field may be proposed.
 func (d Dir) Candidates(db *sql.DB, limit int) ([]Item, error) {
 	listed, err := d.listed()
 	if err != nil {
@@ -184,7 +186,8 @@ func (d Dir) Candidates(db *sql.DB, limit int) ([]Item, error) {
 		if metadata.VideoID(it.URL) == "" || listed[key(it)] {
 			continue
 		}
-		it.Reasons = metadata.Review(it.Source, "", it.Title, it.Artist)
+		it.Reasons = slices.DeleteFunc(metadata.Review(it.Source, "", it.Title, it.Artist),
+			func(r string) bool { return r == metadata.ReasonChannel })
 		if len(it.Reasons) == 0 {
 			continue
 		}
@@ -197,7 +200,7 @@ func (d Dir) Candidates(db *sql.DB, limit int) ([]Item, error) {
 }
 
 func key(it Item) string {
-	return fmt.Sprintf("%d\x00%s\x00%s", it.ID, it.Title, it.Artist)
+	return fmt.Sprintf("%d\x00%s", it.ID, it.URL)
 }
 
 func (d Dir) listed() (map[string]bool, error) {

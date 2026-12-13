@@ -161,6 +161,8 @@ func TestCandidates(t *testing.T) {
 	doubtful := insert(t, db, "https://youtu.be/bbbbbbbbbbb", "TVアニメ『X』ティザーPV", "X", "TVアニメ")
 	insert(t, db, "https://open.spotify.com/track/1", "TVアニメ『Y』PV", "Y", "TVアニメ")
 	insert(t, db, "https://youtu.be/ccccccccccc", "", "手入力", "手入力")
+	// The artist of a "- Topic" upload is not in the title; the channel is not stored.
+	insert(t, db, "https://youtu.be/eeeeeeeeeee", "Talkin' Loud", "Talkin' Loud", "Incognito")
 	items, err := d.Candidates(db, 0)
 	if err != nil || len(items) != 1 || items[0].ID != doubtful {
 		t.Fatalf("candidates: %+v %v", items, err)
@@ -169,9 +171,19 @@ func TestCandidates(t *testing.T) {
 	if err := Command(db, d, []string{"export"}, &out); err != nil {
 		t.Fatal(err)
 	}
-	// A record already listed with the same values is not exported again.
+	// A record already listed is not exported again, even after its values change,
+	// until its URL changes.
+	if _, err := db.Exec(`UPDATE records SET title='Y' WHERE id=?`, doubtful); err != nil {
+		t.Fatal(err)
+	}
 	if items, err := d.Candidates(db, 0); err != nil || len(items) != 0 {
 		t.Fatalf("listed again: %+v %v", items, err)
+	}
+	if _, err := db.Exec(`UPDATE records SET url='https://youtu.be/ddddddddddd' WHERE id=?`, doubtful); err != nil {
+		t.Fatal(err)
+	}
+	if items, err := d.Candidates(db, 0); err != nil || len(items) != 1 {
+		t.Fatalf("new URL: %+v %v", items, err)
 	}
 }
 
