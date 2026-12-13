@@ -38,13 +38,34 @@ func TestUnplayable(t *testing.T) {
 	}
 	for _, status := range []string{"UNPLAYABLE", "OK", "LOGIN_REQUIRED", "ERROR", "LIVE_STREAM_OFFLINE", ""} {
 		page := `<script>var ytInitialPlayerResponse = {"playabilityStatus":{"status":"` + status + `","reason":"UNPLAYABLE"}};</script>`
-		if playerUnplayable([]byte(page)) != (status == "UNPLAYABLE") {
+		_, err := playerInfo([]byte(page), "abcdefghijk")
+		if (err == ErrUnplayable) != (status == "UNPLAYABLE") {
 			t.Error(status)
 		}
 	}
 	for _, raw := range []string{`{"status":"UNPLAYABLE"}`, `ytInitialPlayerResponse={"playabilityStatus":`, `ytInitialPlayerResponse={"other":{"status":"UNPLAYABLE"}}`} {
-		if playerUnplayable([]byte(raw)) {
+		if _, err := playerInfo([]byte(raw), "abcdefghijk"); err != errNoTitle {
 			t.Error(raw)
+		}
+	}
+}
+
+func TestWatchPageFallback(t *testing.T) {
+	for _, status := range []int{401, 403, 404, 429, 503} {
+		_, err := readInfo(&http.Response{StatusCode: status})
+		if (err == errNoTitle) != (status == 401) {
+			t.Fatalf("unexpected fallback for HTTP %d", status)
+		}
+	}
+	const id = "abcdefghijk"
+	page := `var ytInitialPlayerResponse = {"playabilityStatus":{"status":"OK","playableInEmbed":false},"videoDetails":{"videoId":"abcdefghijk","title":"帰り道 (Official Audio)","author":"青空楽団 - Topic"}};`
+	info, err := playerInfo([]byte(page), id)
+	if err != nil || info.Title != "帰り道" || info.Artist != "青空楽団" || info.Source != "帰り道 (Official Audio)" {
+		t.Fatal(info, err)
+	}
+	for _, bad := range []string{strings.Replace(page, "OK", "LOGIN_REQUIRED", 1), strings.Replace(page, id, "12345678901", 1), strings.Replace(page, id, "", 1), strings.Replace(page, info.Source, " ", 1)} {
+		if _, err := playerInfo([]byte(bad), id); err != errNoTitle {
+			t.Fatal(err)
 		}
 	}
 }

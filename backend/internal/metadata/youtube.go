@@ -85,46 +85,67 @@ func Lookup(ctx context.Context, raw string) (Info, error) {
 	if err != nil {
 		return Info{}, failed
 	}
-	defer resp.Body.Close()
 	info, err := readInfo(resp)
-	if errors.Is(err, errNoTitle) && unplayable(ctx, id) {
-		return Info{}, ErrUnplayable
+	resp.Body.Close()
+	if errors.Is(err, errNoTitle) {
+		return watchInfo(ctx, id)
 	}
 	return info, err
 }
 
-// Only check the watch page when oEmbed returned a valid but untitled response.
+// oEmbed can deny embedding even when the watch page is publicly playable.
 // Login prompts, timeouts and changes to YouTube's markup must remain retryable.
-func unplayable(ctx context.Context, id string) bool {
+func watchInfo(ctx context.Context, id string) (Info, error) {
 	req, err := http.NewRequestWithContext(ctx, "GET", "https://www.youtube.com/watch?v="+id+"&hl=ja", nil)
 	if err != nil {
-		return false
+		return Info{}, errNoTitle
 	}
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
-		return false
+		return Info{}, errNoTitle
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return false
+		return Info{}, errNoTitle
 	}
 	page, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
-	return err == nil && playerUnplayable(page)
+	if err != nil {
+		return Info{}, errNoTitle
+	}
+	return playerInfo(page, id)
 }
 
 var playerAssignment = regexp.MustCompile(`\bytInitialPlayerResponse\s*=\s*\{`)
 
-func playerUnplayable(page []byte) bool {
+func playerInfo(page []byte, id string) (Info, error) {
 	match := playerAssignment.FindIndex(page)
 	if match == nil {
-		return false
+		return Info{}, errNoTitle
 	}
-	var player struct{ PlayabilityStatus struct{ Status string } }
+	var player struct {
+		PlayabilityStatus struct{ Status string }
+		VideoDetails      struct{ VideoID, Title, Author string }
+	}
 	err := json.NewDecoder(bytes.NewReader(page[match[1]-1:])).Decode(&player)
-	return err == nil && player.PlayabilityStatus.Status == "UNPLAYABLE"
+	details := player.VideoDetails
+	if err != nil || (details.VideoID != "" && details.VideoID != id) {
+		return Info{}, errNoTitle
+	}
+	switch player.PlayabilityStatus.Status {
+	case "UNPLAYABLE":
+		return Info{}, ErrUnplayable
+	case "OK":
+		if details.VideoID == id && strings.TrimSpace(details.Title) != "" {
+			return parse(details.Title, details.Author), nil
+		}
+	}
+	return Info{}, errNoTitle
 }
 
 func readInfo(resp *http.Response) (Info, error) {
+	if resp.StatusCode == http.StatusUnauthorized {
+		return Info{}, errNoTitle
+	}
 	if resp.StatusCode == http.StatusForbidden {
 		return Info{}, ErrForbidden
 	}
