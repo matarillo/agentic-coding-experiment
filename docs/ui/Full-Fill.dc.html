@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>補完待ち — まとめて自動取得</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2446C8}a:hover{color:#1A3396}
+.ft{border-collapse:separate;border-spacing:0;overflow:clip}
+.ft tbody tr:last-child td{border-bottom:none}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F3EF; color: #1A1A1E; font-family: 'Noto Sans JP', system-ui, sans-serif; font-size: 15px; line-height: 1.6">
+
+<header style="background: #FFFFFF; border-bottom: 1px solid #E2E0DA">
+<div style="max-width: 1160px; margin: 0 auto; padding: 0 24px; min-height: 64px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><circle cx="14" cy="14" r="12" stroke="#1A1A1E" stroke-width="2"></circle><circle cx="14" cy="14" r="4" stroke="#2446C8" stroke-width="2"></circle></svg>
+<span style="font-size: 18px; font-weight: 700; letter-spacing: 0.02em">[アプリ名]</span>
+</div>
+<nav aria-label="メイン" style="display: flex; flex-wrap: wrap; gap: 4px">
+<a href="Full-Home.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 10px; color: #1A1A1E; font-size: 14px; font-weight: 500; text-decoration: none">記録</a>
+<a href="Full-Fill.dc.html" aria-current="page" style="height: 44px; box-sizing: border-box; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border-radius: 10px; background: #EEF1FC; color: #1A2C80; font-size: 14px; font-weight: 700; text-decoration: none">補完待ち<span style="font-size: 12px; font-weight: 700; color: #7A4300; background: #FCEFD9; padding: 0 8px; border-radius: 999px">1</span></a>
+<a href="Full-Import.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 10px; color: #1A1A1E; font-size: 14px; font-weight: 500; text-decoration: none">取り込み</a>
+</nav>
+</div>
+</header>
+
+<main style="max-width: 1160px; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 700">補完待ち</h1>
+<p style="margin: 0; font-size: 14px; color: #55555E">曲名かアーティストが空の記録です。URL から自動で取得できます（今は YouTube に対応）。</p>
+</div>
+<button type="button" style="height: 48px; padding: 0 20px; display: inline-flex; align-items: center; gap: 8px; background: #FFFFFF; border: 1px solid #C9C6BE; border-radius: 10px; font-family: inherit; font-size: 15px; font-weight: 500; color: #1A1A1E; cursor: pointer"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 9a6 6 0 0 1 10.4-4.1M15 9a6 6 0 0 1-10.4 4.1" stroke="#1A1A1E" stroke-width="1.6" stroke-linecap="round"></path><path d="M13.6 2.4v2.7h-2.7M4.4 15.6v-2.7h2.7" stroke="#1A1A1E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>もう一度まとめて取得</button>
+</div>
+
+<div role="status" style="display: flex; align-items: center; gap: 12px; background: #E8EDFB; border-radius: 12px; padding: 14px 18px">
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="#2446C8" stroke-width="1.6"></circle><path d="m6.5 10.2 2.3 2.3 4.7-4.9" stroke="#2446C8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span style="font-size: 14px; color: #1A2C80"><strong>2 件の自動取得が終わりました。</strong>1 件は取得して保存済み、1 件は手入力が必要です。</span>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #E2E0DA; border-radius: 14px; overflow-x: auto">
+<table class="ft" style="width: 100%; min-width: 820px; font-size: 14px; border-radius: 14px">
+<thead>
+<tr>
+<th scope="col" style="width: 10%; text-align: left; padding: 12px 16px; font-size: 12px; font-weight: 700; color: #55555E; border-bottom: 1px solid #E2E0DA; background: #FAF9F6">記録日</th>
+<th scope="col" style="width: 26%; text-align: left; padding: 12px 16px; font-size: 12px; font-weight: 700; color: #55555E; border-bottom: 1px solid #E2E0DA; background: #FAF9F6">URL</th>
+<th scope="col" style="width: 22%; text-align: left; padding: 12px 16px; font-size: 12px; font-weight: 700; color: #55555E; border-bottom: 1px solid #E2E0DA; background: #FAF9F6">曲名</th>
+<th scope="col" style="width: 22%; text-align: left; padding: 12px 16px; font-size: 12px; font-weight: 700; color: #55555E; border-bottom: 1px solid #E2E0DA; background: #FAF9F6">アーティスト</th>
+<th scope="col" style="width: 20%; text-align: left; padding: 12px 16px; font-size: 12px; font-weight: 700; color: #55555E; border-bottom: 1px solid #E2E0DA; background: #FAF9F6">状態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: 14px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle; font-family: 'IBM Plex Mono', monospace">12/13</td>
+<td style="padding: 14px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle"><a href="https://www.youtube.com/" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px">youtube.com/watch?v=…</a></td>
+<td style="padding: 14px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle"><input type="text" aria-label="曲名（12/13 の記録）" value="怪獣の花唄" style="width: 100%; height: 40px; box-sizing: border-box; padding: 0 10px; border: 1px solid #C9C6BE; border-radius: 8px; font-family: inherit; font-size: 14px; color: #1A1A1E; background: #FFFFFF"></td>
+<td style="padding: 14px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle"><input type="text" aria-label="アーティスト（12/13 の記録）" value="Vaundy" style="width: 100%; height: 40px; box-sizing: border-box; padding: 0 10px; border: 1px solid #C9C6BE; border-radius: 8px; font-family: inherit; font-size: 14px; color: #1A1A1E; background: #FFFFFF"></td>
+<td style="padding: 14px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #1A2C80; background: #DCE3F9; padding: 2px 10px; border-radius: 999px"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m2.5 6.2 2.2 2.2 4.8-4.9" stroke="#1A2C80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>取得済み</span></td>
+</tr>
+<tr>
+<td style="padding: 14px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle; font-family: 'IBM Plex Mono', monospace">12/08</td>
+<td style="padding: 14px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle"><a href="https://open.spotify.com/" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px">open.spotify.com/track/…</a></td>
+<td style="padding: 14px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle"><input type="text" aria-label="曲名（12/08 の記録）" placeholder="曲名を入力" style="width: 100%; height: 40px; box-sizing: border-box; padding: 0 10px; border: 1.5px solid #C26A00; border-radius: 8px; font-family: inherit; font-size: 14px; color: #1A1A1E; background: #FFFFFF"></td>
+<td style="padding: 14px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle"><input type="text" aria-label="アーティスト（12/08 の記録）" placeholder="アーティストを入力" style="width: 100%; height: 40px; box-sizing: border-box; padding: 0 10px; border: 1.5px solid #C26A00; border-radius: 8px; font-family: inherit; font-size: 14px; color: #1A1A1E; background: #FFFFFF"></td>
+<td style="padding: 14px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle"><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px"><span style="font-size: 12px; font-weight: 700; color: #7A4300; background: #FCEFD9; padding: 2px 10px; border-radius: 999px">手入力が必要</span><span style="font-size: 12px; color: #55555E">Spotify は自動取得に未対応</span></div></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p style="margin: 0; font-size: 13px; color: #55555E">表の中で直接書き直せます。入力した内容は欄から離れると保存されます。曲名とアーティストがそろった記録は、このリストから外れます。</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

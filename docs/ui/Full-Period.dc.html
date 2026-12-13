@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>期間で振り返る</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2446C8}a:hover{color:#1A3396}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F3EF; color: #1A1A1E; font-family: 'Noto Sans JP', system-ui, sans-serif; font-size: 15px; line-height: 1.6">
+
+<header style="background: #FFFFFF; border-bottom: 1px solid #E2E0DA">
+<div style="max-width: 1160px; margin: 0 auto; padding: 0 24px; min-height: 64px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><circle cx="14" cy="14" r="12" stroke="#1A1A1E" stroke-width="2"></circle><circle cx="14" cy="14" r="4" stroke="#2446C8" stroke-width="2"></circle></svg>
+<span style="font-size: 18px; font-weight: 700; letter-spacing: 0.02em">[アプリ名]</span>
+</div>
+<nav aria-label="メイン" style="display: flex; flex-wrap: wrap; gap: 4px">
+<a href="Full-Home.dc.html" aria-current="page" style="height: 44px; box-sizing: border-box; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 10px; background: #EEF1FC; color: #1A2C80; font-size: 14px; font-weight: 700; text-decoration: none">記録</a>
+<a href="Full-Fill.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border-radius: 10px; color: #1A1A1E; font-size: 14px; font-weight: 500; text-decoration: none">補完待ち<span style="font-size: 12px; font-weight: 700; color: #7A4300; background: #FCEFD9; padding: 0 8px; border-radius: 999px">2</span></a>
+<a href="Full-Import.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 10px; color: #1A1A1E; font-size: 14px; font-weight: 500; text-decoration: none">取り込み</a>
+</nav>
+</div>
+</header>
+
+<main style="max-width: 1160px; margin: 0 auto; padding: 24px 24px 64px; display: flex; flex-direction: column; gap: 24px">
+
+<div style="display: flex; flex-direction: column; gap: 4px">
+<a href="Full-Home.dc.html" style="align-self: flex-start; height: 36px; display: inline-flex; align-items: center; gap: 4px; font-size: 14px; text-decoration: none"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M8.5 2.5 4 7l4.5 4.5" stroke="#2446C8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>記録一覧</a>
+<h1 style="margin: 0; font-size: 28px; font-weight: 700">期間で振り返る</h1>
+<p style="margin: 0; font-size: 14px; color: #55555E">マスをクリックすると月を選択。ドラッグすると複数の月をまとめて選べます。</p>
+</div>
+
+<section aria-label="年表" style="background: #FFFFFF; border: 1px solid #E2E0DA; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<button type="button" style="height: 36px; padding: 0 14px; background: #FFFFFF; border: 1px solid #D6D3CB; border-radius: 999px; font-family: inherit; font-size: 13px; color: #1A1A1E; cursor: pointer">今月</button>
+<button type="button" style="height: 36px; padding: 0 14px; background: #FFFFFF; border: 1px solid #D6D3CB; border-radius: 999px; font-family: inherit; font-size: 13px; color: #1A1A1E; cursor: pointer">先月</button>
+<button type="button" style="height: 36px; padding: 0 14px; background: #FFFFFF; border: 1px solid #D6D3CB; border-radius: 999px; font-family: inherit; font-size: 13px; color: #1A1A1E; cursor: pointer">1年前の今頃</button>
+<button type="button" style="height: 36px; padding: 0 14px; background: #FFFFFF; border: 1px solid #D6D3CB; border-radius: 999px; font-family: inherit; font-size: 13px; color: #1A1A1E; cursor: pointer">去年</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px">
+<label for="from" style="color: #55555E">開始</label>
+<input id="from" type="date" value="2025-11-01" style="height: 36px; box-sizing: border-box; padding: 0 8px; border: 1px solid #D6D3CB; border-radius: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #1A1A1E; background: #FFFFFF">
+<span aria-hidden="true">〜</span>
+<label for="to" style="color: #55555E">終了</label>
+<input id="to" type="date" value="2025-12-31" style="height: 36px; box-sizing: border-box; padding: 0 8px; border: 1px solid #D6D3CB; border-radius: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #1A1A1E; background: #FFFFFF">
+</div>
+</div>
+
+<div style="overflow-x: auto">
+<div style="min-width: 640px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: grid; grid-template-columns: 56px repeat(12, minmax(0, 1fr)); gap: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #55555E; text-align: center">
+<span></span>
+<sc-for list="{{ monthLabels }}" as="m" hint-placeholder-count="12"><span>{{ m }}</span></sc-for>
+</div>
+<sc-for list="{{ years }}" as="y" hint-placeholder-count="8">
+<div style="display: grid; grid-template-columns: 56px repeat(12, minmax(0, 1fr)); gap: 4px">
+<span style="display: flex; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 500">{{ y.year }}</span>
+<sc-for list="{{ y.cells }}" as="c" hint-placeholder-count="12">
+<button type="button" aria-label="{{ c.aria }}" aria-pressed="{{ c.on }}" style="{{ c.style }}">{{ c.label }}</button>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: #55555E">
+<span>少ない</span>
+<span style="width: 20px; height: 14px; border-radius: 3px; background: #F1EFEA; border: 1px solid #E2E0DA"></span>
+<span style="width: 20px; height: 14px; border-radius: 3px; background: #DCE3F9"></span>
+<span style="width: 20px; height: 14px; border-radius: 3px; background: #AFBEF0"></span>
+<span style="width: 20px; height: 14px; border-radius: 3px; background: #7189E2"></span>
+<span style="width: 20px; height: 14px; border-radius: 3px; background: #2446C8"></span>
+<span>多い</span>
+<span style="margin-left: 12px">数字は記録の件数。2019〜2025 年の多くは Facebook から取り込んだ記録です。</span>
+</div>
+</section>
+
+<section aria-labelledby="sum-h" style="display: flex; flex-wrap: wrap; gap: 16px">
+<div style="flex: 1 1 220px; background: #FFFFFF; border: 1px solid #E2E0DA; border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 2px">
+<h2 id="sum-h" style="margin: 0; font-size: 13px; font-weight: 500; color: #55555E">2025年11月〜12月</h2>
+<span style="font-size: 26px; font-weight: 700"><span style="font-family: 'IBM Plex Mono', monospace">21</span> 件の出会い</span>
+</div>
+<div style="flex: 1 1 220px; background: #FFFFFF; border: 1px solid #E2E0DA; border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; color: #55555E">よく出会ったアーティスト</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 15px"><a href="Full-Artist.dc.html">藤井 風 <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #55555E">3</span></a><a href="Full-Artist.dc.html">King Gnu <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #55555E">2</span></a></div>
+</div>
+<div style="flex: 1 1 220px; background: #FFFFFF; border: 1px solid #E2E0DA; border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; color: #55555E">多かったタグ</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><span style="font-size: 12px; color: #3A3A40; background: #EEECE6; padding: 2px 10px; border-radius: 999px">冬 6</span><span style="font-size: 12px; color: #3A3A40; background: #EEECE6; padding: 2px 10px; border-radius: 999px">邦ロック 5</span><span style="font-size: 12px; color: #3A3A40; background: #EEECE6; padding: 2px 10px; border-radius: 999px">j-pop 4</span></div>
+</div>
+</section>
+
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 4px 0 0; font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; color: #55555E">{{ g.label }}</h3>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; background: #ECEAE4; border: 1px solid #E2E0DA; border-radius: 14px; overflow: hidden">
+<sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="3">
+<li style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; padding: 16px 22px; background: #FFFFFF">
+<div style="flex: 0 0 56px; display: flex; flex-direction: column"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 15px; font-weight: 500">{{ r.md }}</span><span style="font-size: 12px; color: #55555E">{{ r.dow }}</span></div>
+<div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px"><a href="Full-Detail-auto.dc.html" style="font-size: 16px; font-weight: 700; color: #1A1A1E; text-decoration: none">{{ r.title }}</a><a href="Full-Artist.dc.html" style="font-size: 14px; color: #55555E; text-decoration: none">{{ r.artist }}</a></div>
+<p style="margin: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.memo }}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px">
+<sc-for list="{{ r.tags }}" as="t" hint-placeholder-count="2"><a href="Full-Search-results.dc.html" style="font-size: 12px; color: #3A3A40; background: #EEECE6; padding: 2px 10px; border-radius: 999px; text-decoration: none">{{ t }}</a></sc-for>
+</div>
+</div>
+<a href="https://www.youtube.com/" style="flex: 0 0 auto; height: 44px; box-sizing: border-box; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #D6D3CB; border-radius: 10px; color: #1A1A1E; font-size: 14px; text-decoration: none"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 1.8v10.4L12 7 3 1.8Z" stroke="#1A1A1E" stroke-width="1.6" stroke-linejoin="round"></path></svg>YouTube で開く</a>
+</li>
+</sc-for>
+</ul>
+</div>
+</sc-for>
+<button type="button" style="align-self: center; height: 44px; padding: 0 20px; background: #FFFFFF; border: 1px solid #D6D3CB; border-radius: 10px; font-family: inherit; font-size: 14px; color: #1A1A1E; cursor: pointer">残り 16 件を表示</button>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1760}}'>
+class Component extends DCLogic {
+renderVals() {
+var data = {
+2019: [0, 0, 0, 0, 1, 2, 1, 0, 2, 1, 1, 2],
+2020: [3, 4, 2, 5, 6, 3, 2, 1, 2, 3, 2, 4],
+2021: [2, 1, 3, 4, 2, 1, 0, 2, 1, 2, 3, 2],
+2022: [1, 2, 1, 0, 2, 3, 1, 2, 2, 1, 1, 3],
+2023: [2, 1, 2, 3, 1, 0, 2, 1, 3, 2, 2, 1],
+2024: [3, 2, 4, 3, 2, 3, 4, 2, 3, 5, 4, 6],
+2025: [4, 5, 6, 4, 3, 5, 6, 4, 5, 7, 9, 12],
+2026: [8, 11, 14, 9, 7, 10, 12, 6, 9, 13, 11, 12]
+};
+function shade(n) {
+if (n === 0) return ['#F1EFEA', '#8C8A84'];
+if (n <= 3) return ['#DCE3F9', '#1A1A1E'];
+if (n <= 7) return ['#AFBEF0', '#1A1A1E'];
+if (n <= 11) return ['#7189E2', '#1A1A1E'];
+return ['#2446C8', '#FFFFFF'];
+}
+var years = Object.keys(data).sort().reverse().map(function (y) {
+return { year: y, cells: data[y].map(function (n, i) {
+var on = y === '2025' && (i === 10 || i === 11);
+var s = shade(n);
+var ring = on ? 'box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #1A1A1E; position: relative; z-index: 1;' : '';
+return { label: String(n), on: on, aria: y + '年' + (i + 1) + '月 ' + n + '件', style: 'height: 40px; padding: 0; border: none; border-radius: 6px; background: ' + s[0] + '; color: ' + s[1] + '; font-family: IBM Plex Mono, monospace; font-size: 13px; font-weight: 500; cursor: pointer; ' + ring };
+}) };
+});
+return {
+monthLabels: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+years: years,
+groups: [
+{ label: '2025年12月', rows: [
+{ md: '12/24', dow: '水', title: 'きらり', artist: '藤井 風', memo: '年末の大掃除中にずっと流していた。', tags: ['j-pop', '冬'] },
+{ md: '12/20', dow: '土', title: '三文小説', artist: 'King Gnu', memo: 'ドラマの主題歌と知って。歌詞をもう一度ちゃんと読みたい。', tags: ['邦ロック', '冬'] },
+{ md: '12/14', dow: '日', title: 'Pretender', artist: 'Official髭男dism', memo: '久しぶりに聴き直して、やっぱり良い。', tags: ['j-pop'] }
+] },
+{ label: '2025年11月', rows: [
+{ md: '11/30', dow: '日', title: '帰ろう', artist: '藤井 風', memo: '夜の散歩に。歌詞が沁みる。', tags: ['j-pop', '冬'] },
+{ md: '11/16', dow: '日', title: 'NIPPON', artist: '椎名林檎', memo: 'スポーツ番組で流れていて調べた。', tags: ['邦ロック'] }
+] }
+]
+};
+}
+}
+</script>
+</body>
+</html>

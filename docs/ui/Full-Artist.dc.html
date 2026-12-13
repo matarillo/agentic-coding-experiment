@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>アーティストで探す</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2446C8}a:hover{color:#1A3396}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F3EF; color: #1A1A1E; font-family: 'Noto Sans JP', system-ui, sans-serif; font-size: 15px; line-height: 1.6">
+
+<header style="background: #FFFFFF; border-bottom: 1px solid #E2E0DA">
+<div style="max-width: 1160px; margin: 0 auto; padding: 0 24px; min-height: 64px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><circle cx="14" cy="14" r="12" stroke="#1A1A1E" stroke-width="2"></circle><circle cx="14" cy="14" r="4" stroke="#2446C8" stroke-width="2"></circle></svg>
+<span style="font-size: 18px; font-weight: 700; letter-spacing: 0.02em">[アプリ名]</span>
+</div>
+<nav aria-label="メイン" style="display: flex; flex-wrap: wrap; gap: 4px">
+<a href="Full-Home.dc.html" aria-current="page" style="height: 44px; box-sizing: border-box; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 10px; background: #EEF1FC; color: #1A2C80; font-size: 14px; font-weight: 700; text-decoration: none">記録</a>
+<a href="Full-Fill.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border-radius: 10px; color: #1A1A1E; font-size: 14px; font-weight: 500; text-decoration: none">補完待ち<span style="font-size: 12px; font-weight: 700; color: #7A4300; background: #FCEFD9; padding: 0 8px; border-radius: 999px">2</span></a>
+<a href="Full-Import.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 10px; color: #1A1A1E; font-size: 14px; font-weight: 500; text-decoration: none">取り込み</a>
+</nav>
+</div>
+</header>
+
+<main style="max-width: 1160px; margin: 0 auto; padding: 24px 24px 64px; display: flex; flex-direction: column; gap: 20px">
+<a href="Full-Home.dc.html" style="align-self: flex-start; height: 36px; display: inline-flex; align-items: center; gap: 4px; font-size: 14px; text-decoration: none"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M8.5 2.5 4 7l4.5 4.5" stroke="#2446C8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>記録一覧</a>
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px">
+
+<aside aria-labelledby="al-h" style="flex: 1 1 240px; max-width: 280px; background: #FFFFFF; border: 1px solid #E2E0DA; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<h2 id="al-h" style="margin: 0; font-size: 14px; font-weight: 700">アーティスト <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 400; color: #55555E">187</span></h2>
+<label for="af" style="font-size: 12px; color: #55555E">名前で絞り込む</label>
+<input id="af" type="search" placeholder="例: 椎名" style="height: 40px; box-sizing: border-box; padding: 0 12px; margin-top: -6px; border: 1px solid #D6D3CB; border-radius: 8px; font-family: inherit; font-size: 14px; color: #1A1A1E; background: #FFFFFF">
+<div role="group" aria-label="並び順" style="display: flex; gap: 4px; background: #F1EFEA; border-radius: 8px; padding: 3px">
+<button type="button" aria-pressed="true" style="flex: 1 1 0; height: 32px; background: #FFFFFF; border: none; border-radius: 6px; font-family: inherit; font-size: 13px; font-weight: 700; color: #1A1A1E; box-shadow: 0 1px 2px rgba(0,0,0,0.08); cursor: pointer">件数順</button>
+<button type="button" aria-pressed="false" style="flex: 1 1 0; height: 32px; background: transparent; border: none; border-radius: 6px; font-family: inherit; font-size: 13px; color: #55555E; cursor: pointer">名前順</button>
+</div>
+<div style="display: flex; flex-direction: column; margin: 0 -8px">
+<sc-for list="{{ artists }}" as="a" hint-placeholder-count="8">
+<a href="Full-Artist.dc.html" aria-current="{{ a.current }}" style="{{ a.style }}"><span>{{ a.name }}</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">{{ a.n }}</span></a>
+</sc-for>
+</div>
+</aside>
+
+<section style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #E2E0DA; border-radius: 16px; padding: 24px 28px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700">椎名林檎</h1>
+<span style="font-size: 14px; color: #55555E"><strong style="color: #1A1A1E; font-family: 'IBM Plex Mono', monospace">5</strong> 件の記録・4 曲</span>
+</div>
+<a href="https://www.youtube.com/results" style="height: 44px; box-sizing: border-box; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #D6D3CB; border-radius: 10px; color: #1A1A1E; font-size: 14px; font-weight: 500; text-decoration: none"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M5.5 2.5H2.5v9h9v-3M8 2h4v4M12 2 6.5 7.5" stroke="#1A1A1E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>YouTube で他の曲を探す</a>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 13px; color: #55555E">
+<span>最初の出会い <span style="font-family: 'IBM Plex Mono', monospace; color: #1A1A1E">2021-04-12</span></span>
+<span>最近 <span style="font-family: 'IBM Plex Mono', monospace; color: #1A1A1E">2026-11-28</span></span>
+<span>よく付けたタグ <span style="color: #1A1A1E">作業bgm・jazz・邦ロック</span></span>
+</div>
+</div>
+
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; background: #ECEAE4; border: 1px solid #E2E0DA; border-radius: 14px; overflow: hidden">
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="5">
+<li style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; padding: 16px 22px; background: #FFFFFF">
+<div style="flex: 0 0 88px; display: flex; flex-direction: column"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500">{{ r.date }}</span><span style="font-size: 12px; color: #55555E">{{ r.dow }}</span></div>
+<div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px"><a href="Full-Detail-auto.dc.html" style="font-size: 16px; font-weight: 700; color: #1A1A1E; text-decoration: none">{{ r.title }}</a>
+<sc-if value="{{ r.again }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 500; color: #1A2C80; background: #DCE3F9; padding: 1px 8px; border-radius: 999px">{{ r.again }}</span></sc-if>
+<sc-if value="{{ r.fb }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #3A3A40; background: #EEECE6; padding: 1px 8px; border-radius: 999px">Facebook から取り込み</span></sc-if>
+</div>
+<p style="margin: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.memo }}</p>
+</div>
+<a href="https://www.youtube.com/" style="flex: 0 0 auto; height: 44px; box-sizing: border-box; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #D6D3CB; border-radius: 10px; color: #1A1A1E; font-size: 14px; text-decoration: none"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 1.8v10.4L12 7 3 1.8Z" stroke="#1A1A1E" stroke-width="1.6" stroke-linejoin="round"></path></svg>YouTube で開く</a>
+</li>
+</sc-for>
+</ul>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1200}}'>
+class Component extends DCLogic {
+renderVals() {
+var list = [['椎名林檎', 5], ['King Gnu', 4], ['Nujabes', 4], ['YOASOBI', 3], ['藤井 風', 3], ['Official髭男dism', 2], ['宇多田ヒカル', 2], ['米津玄師', 2]];
+var artists = list.map(function (x, i) {
+var cur = i === 0;
+return { name: x[0], n: x[1], current: cur ? 'page' : 'false', style: 'height: 40px; box-sizing: border-box; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; border-radius: 8px; font-size: 14px; text-decoration: none; ' + (cur ? 'background: #2446C8; color: #FFFFFF; font-weight: 700' : 'color: #1A1A1E') };
+});
+return {
+artists: artists,
+rows: [
+{ date: '2026-11-28', dow: '土', title: '丸の内サディスティック', again: '2 回目', memo: '作業BGMにちょうど良い。ベースラインを追いながら聴く。' },
+{ date: '2026-10-24', dow: '土', title: '丸の内サディスティック', memo: '夜の散歩中に出会った。ベースが心地よい。' },
+{ date: '2025-11-16', dow: '日', title: 'NIPPON', memo: 'スポーツ番組で流れていて調べた。' },
+{ date: '2023-07-09', dow: '日', title: '長く短い祭', memo: '夏祭りの帰り道に聴いた。', fb: true },
+{ date: '2021-04-12', dow: '月', title: 'ここでキスして。', memo: '久しぶりに聴いたら新鮮だった。', fb: true }
+]
+};
+}
+}
+</script>
+</body>
+</html>

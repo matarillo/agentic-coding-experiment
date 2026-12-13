@@ -1,0 +1,222 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 1320,
+      "title": "ホーム画面（URL 入力＋記録一覧）",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Detail-new.dc.html",
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 1040,
+      "title": "詳細画面 — 即時キャプチャ直後",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Detail-edit.dc.html",
+      "x": 2720,
+      "y": 0,
+      "w": 1280,
+      "h": 1000,
+      "title": "詳細画面 — 入力中（変更あり）",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Dialog-back.dc.html",
+      "x": 1360,
+      "y": 1440,
+      "w": 640,
+      "h": 400,
+      "title": "確認ダイアログ — 戻る（変更あり）",
+      "is_interactive": true
+    },
+    {
+      "file": "Dialog-delete.dc.html",
+      "x": 2080,
+      "y": 1440,
+      "w": 640,
+      "h": 400,
+      "title": "確認ダイアログ — 削除",
+      "is_interactive": true
+    },
+    {
+      "file": "Full-Home.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 1480,
+      "title": "ホーム — 検索と絞り込み",
+      "expand": "fill",
+      "page": "full",
+      "is_interactive": true
+    },
+    {
+      "file": "Full-Search-suggest.dc.html",
+      "x": 1360,
+      "y": 0,
+      "w": 880,
+      "h": 560,
+      "title": "検索 — 入力中の候補",
+      "page": "full",
+      "is_interactive": true
+    },
+    {
+      "file": "Full-Search-results.dc.html",
+      "x": 2320,
+      "y": 0,
+      "w": 1280,
+      "h": 1200,
+      "title": "検索結果 — タグ＋キーワード＋期間",
+      "expand": "fill",
+      "page": "full",
+      "is_interactive": true
+    },
+    {
+      "file": "Full-No-results.dc.html",
+      "x": 3680,
+      "y": 0,
+      "w": 880,
+      "h": 480,
+      "title": "検索結果 — 0 件のとき",
+      "page": "full",
+      "is_interactive": true
+    },
+    {
+      "file": "Full-Period.dc.html",
+      "x": 0,
+      "y": 1800,
+      "w": 1280,
+      "h": 1760,
+      "title": "期間で振り返る",
+      "expand": "fill",
+      "page": "full",
+      "is_interactive": true
+    },
+    {
+      "file": "Full-Artist.dc.html",
+      "x": 1360,
+      "y": 1800,
+      "w": 1280,
+      "h": 1200,
+      "title": "アーティストで探す",
+      "expand": "fill",
+      "page": "full",
+      "is_interactive": true
+    },
+    {
+      "file": "Full-Detail-auto.dc.html",
+      "x": 0,
+      "y": 3960,
+      "w": 1280,
+      "h": 1200,
+      "title": "詳細 — 自動取得・タグ候補・共有",
+      "expand": "fill",
+      "page": "full",
+      "is_interactive": true
+    },
+    {
+      "file": "Full-Share-dialog.dc.html",
+      "x": 1360,
+      "y": 3960,
+      "w": 640,
+      "h": 620,
+      "title": "Facebook に投稿",
+      "page": "full",
+      "is_interactive": true
+    },
+    {
+      "file": "Full-Fill.dc.html",
+      "x": 2080,
+      "y": 3960,
+      "w": 1280,
+      "h": 1000,
+      "title": "補完待ち — まとめて自動取得",
+      "expand": "fill",
+      "page": "full",
+      "is_interactive": true
+    },
+    {
+      "file": "Full-Import.dc.html",
+      "x": 3440,
+      "y": 3960,
+      "w": 1280,
+      "h": 1200,
+      "title": "Facebook から取り込む",
+      "expand": "fill",
+      "page": "full",
+      "is_interactive": true
+    }
+  ],
+  "annotations": [
+    {
+      "id": "title",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 4000,
+      "text": "MVP 画面デザイン（S1・S3・S4・S8）",
+      "kind": "title1"
+    },
+    {
+      "id": "flowNote",
+      "x": 0,
+      "y": 1440,
+      "w": 1200,
+      "text": "フロー: ホームで URL を入力して Enter → 保存して詳細画面へ。即時キャプチャならそのまま「戻る」。入力して「戻る」と、変更があるときだけ確認ダイアログ。各画面のリンクは Play で辿れます。",
+      "size": 40
+    },
+    {
+      "id": "fullTitle1",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 4560,
+      "text": "探す — 検索と絞り込み（S6・S7）",
+      "kind": "title1",
+      "page": "full"
+    },
+    {
+      "id": "fullTitle2",
+      "x": 0,
+      "y": 1540,
+      "w": 240,
+      "maxW": 2640,
+      "text": "振り返る — 期間・アーティスト（S5・S6）",
+      "kind": "title1",
+      "page": "full"
+    },
+    {
+      "id": "fullTitle3",
+      "x": 0,
+      "y": 3660,
+      "w": 240,
+      "maxW": 4720,
+      "text": "補完・共有・取り込み（S2・S7・S10・S9）",
+      "kind": "title1",
+      "page": "full"
+    }
+  ],
+  "launch": {
+    "view": "canvas",
+    "page": "full"
+  },
+  "pages": [
+    {
+      "id": "mvp",
+      "name": "MVP"
+    },
+    {
+      "id": "full",
+      "name": "全機能"
+    }
+  ]
+}

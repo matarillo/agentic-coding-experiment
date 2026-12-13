@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>詳細 — 自動取得・タグ候補・共有</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2446C8}a:hover{color:#1A3396}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F3EF; color: #1A1A1E; font-family: 'Noto Sans JP', system-ui, sans-serif; font-size: 15px; line-height: 1.6">
+
+<header style="background: #FFFFFF; border-bottom: 1px solid #E2E0DA">
+<div style="max-width: 760px; margin: 0 auto; padding: 0 24px; height: 64px; display: flex; align-items: center; gap: 16px">
+<a href="Full-Home.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 14px 0 10px; margin-left: -10px; display: inline-flex; align-items: center; gap: 6px; border-radius: 10px; color: #1A1A1E; font-size: 15px; font-weight: 500; text-decoration: none"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M11 3.5 5.5 9l5.5 5.5" stroke="#1A1A1E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>戻る</a>
+<span style="font-size: 15px; font-weight: 700">記録の詳細</span>
+</div>
+</header>
+
+<main style="max-width: 760px; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-direction: column; gap: 16px">
+
+<div role="status" style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; background: #E8EDFB; border-radius: 12px; padding: 14px 18px">
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" style="flex: 0 0 auto; margin-top: 2px"><circle cx="10" cy="10" r="8.5" stroke="#2446C8" stroke-width="1.6"></circle><path d="m6.5 10.2 2.3 2.3 4.7-4.9" stroke="#2446C8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<div style="flex: 1 1 300px; display: flex; flex-direction: column">
+<span style="font-weight: 700; color: #1A2C80">保存しました。曲名とアーティストを YouTube から取得しました</span>
+<span style="font-size: 13px; color: #33437F">取得した内容も保存済みです。違っていたら、そのまま書き直してください。</span>
+</div>
+</div>
+
+<form style="margin-top: 8px; background: #FFFFFF; border: 1px solid #E2E0DA; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="d-url" style="font-size: 14px; font-weight: 700">URL</label>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<input id="d-url" type="url" value="https://www.youtube.com/watch?v=…" style="flex: 1 1 280px; min-width: 0; height: 48px; box-sizing: border-box; padding: 0 14px; border: 1px solid #C9C6BE; border-radius: 10px; font-family: 'IBM Plex Mono', monospace; font-size: 15px; color: #1A1A1E; background: #FFFFFF">
+<a href="https://www.youtube.com/" style="flex: 0 0 auto; height: 48px; box-sizing: border-box; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #D6D3CB; border-radius: 10px; color: #1A1A1E; font-size: 14px; text-decoration: none"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M5.5 2.5H2.5v9h9v-3M8 2h4v4M12 2 6.5 7.5" stroke="#1A1A1E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>開く</a>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px"><label for="d-title" style="font-size: 14px; font-weight: 700">曲名</label><span style="font-size: 11px; font-weight: 500; color: #1A2C80; background: #DCE3F9; padding: 0 7px; border-radius: 999px">自動取得</span></div>
+<input id="d-title" type="text" value="まつり" style="height: 48px; box-sizing: border-box; padding: 0 14px; border: 1px solid #C9C6BE; border-radius: 10px; font-family: inherit; font-size: 15px; color: #1A1A1E; background: #FFFFFF">
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px"><label for="d-artist" style="font-size: 14px; font-weight: 700">アーティスト</label><span style="font-size: 11px; font-weight: 500; color: #1A2C80; background: #DCE3F9; padding: 0 7px; border-radius: 999px">自動取得</span></div>
+<input id="d-artist" type="text" value="藤井 風" style="height: 48px; box-sizing: border-box; padding: 0 14px; border: 1px solid #C9C6BE; border-radius: 10px; font-family: inherit; font-size: 15px; color: #1A1A1E; background: #FFFFFF">
+</div>
+</div>
+<p style="margin: -10px 0 0; font-size: 12px; color: #55555E">取得元の動画タイトル: <span style="font-family: 'IBM Plex Mono', monospace">Fujii Kaze - Matsuri (Official Video)</span>　<button type="button" style="height: 28px; padding: 0 6px; background: transparent; border: none; font-family: inherit; font-size: 12px; color: #2446C8; text-decoration: underline; cursor: pointer">もう一度取得</button></p>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="d-memo" style="font-size: 14px; font-weight: 700">ひとことメモ</label>
+<textarea id="d-memo" rows="3" placeholder="どこで出会った？ どこが良かった？" style="height: 96px; box-sizing: border-box; padding: 12px 14px; border: 1px solid #C9C6BE; border-radius: 10px; font-family: inherit; font-size: 15px; line-height: 1.6; color: #1A1A1E; background: #FFFFFF; resize: vertical"></textarea>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px; position: relative">
+<label for="d-tag" style="font-size: 14px; font-weight: 700">タグ</label>
+<div style="min-height: 48px; box-sizing: border-box; padding: 6px 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; border: 2px solid #2446C8; box-shadow: 0 0 0 4px #DCE3F9; border-radius: 10px; background: #FFFFFF">
+<span style="display: inline-flex; align-items: center; gap: 2px; font-size: 13px; color: #3A3A40; background: #EEECE6; padding: 0 2px 0 10px; border-radius: 999px">冬<button type="button" aria-label="タグ「冬」を外す" style="width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: none; border-radius: 999px; cursor: pointer"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="m2 2 6 6M8 2 2 8" stroke="#55555E" stroke-width="1.5" stroke-linecap="round"></path></svg></button></span>
+<input id="d-tag" type="text" value="j" aria-expanded="true" style="flex: 1 1 120px; min-width: 0; height: 32px; padding: 0 6px; border: none; outline: none; font-family: inherit; font-size: 15px; color: #1A1A1E; background: transparent">
+</div>
+<div role="listbox" aria-label="タグの候補" style="background: #FFFFFF; border: 1px solid #E2E0DA; border-radius: 10px; box-shadow: 0 10px 24px rgba(26,26,30,0.12); padding: 6px; display: flex; flex-direction: column">
+<div role="option" aria-selected="true" style="height: 40px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; border-radius: 6px; background: #EEF1FC; font-size: 14px"><span><mark style="background: #FFE3A3; color: inherit">j</mark>-pop</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #55555E">48 件で使用</span></div>
+<div role="option" aria-selected="false" style="height: 40px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; border-radius: 6px; font-size: 14px"><span><mark style="background: #FFE3A3; color: inherit">j</mark>azz</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #55555E">19 件で使用</span></div>
+<div role="option" aria-selected="false" style="height: 40px; padding: 0 10px; display: flex; align-items: center; gap: 8px; border-radius: 6px; font-size: 14px; color: #55555E; border-top: 1px solid #ECEAE4"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9" stroke="#55555E" stroke-width="1.5" stroke-linecap="round"></path></svg>「j」を新しいタグとして追加</div>
+</div>
+</div>
+</form>
+
+<section aria-labelledby="share-h" style="background: #FFFFFF; border: 1px solid #E2E0DA; border-radius: 16px; padding: 20px 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column">
+<h2 id="share-h" style="margin: 0; font-size: 15px; font-weight: 700">共有</h2>
+<span style="font-size: 13px; color: #55555E">この曲を SNS にも投稿できます（任意）</span>
+</div>
+<a href="Full-Share-dialog.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #D6D3CB; border-radius: 10px; color: #1A1A1E; font-size: 14px; font-weight: 500; text-decoration: none"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 10V2M5 4.5 8 1.5l3 3M3 8v5.5h10V8" stroke="#1A1A1E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>Facebook に投稿…</a>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 4px 0">
+<span style="font-size: 13px; color: #55555E">記録日時 <span style="font-family: 'IBM Plex Mono', monospace">2026-12-13 21:04</span></span>
+<button type="button" style="height: 44px; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; background: transparent; border: none; border-radius: 10px; color: #B3261E; font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4" stroke="#B3261E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>この記録を削除</button>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1200}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

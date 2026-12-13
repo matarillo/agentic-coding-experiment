@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Facebook から取り込む</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2446C8}a:hover{color:#1A3396}
+.it{border-collapse:separate;border-spacing:0;overflow:clip}
+.it tbody tr:last-child td{border-bottom:none}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F3EF; color: #1A1A1E; font-family: 'Noto Sans JP', system-ui, sans-serif; font-size: 15px; line-height: 1.6">
+
+<header style="background: #FFFFFF; border-bottom: 1px solid #E2E0DA">
+<div style="max-width: 1160px; margin: 0 auto; padding: 0 24px; min-height: 64px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><circle cx="14" cy="14" r="12" stroke="#1A1A1E" stroke-width="2"></circle><circle cx="14" cy="14" r="4" stroke="#2446C8" stroke-width="2"></circle></svg>
+<span style="font-size: 18px; font-weight: 700; letter-spacing: 0.02em">[アプリ名]</span>
+</div>
+<nav aria-label="メイン" style="display: flex; flex-wrap: wrap; gap: 4px">
+<a href="Full-Home.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 10px; color: #1A1A1E; font-size: 14px; font-weight: 500; text-decoration: none">記録</a>
+<a href="Full-Fill.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border-radius: 10px; color: #1A1A1E; font-size: 14px; font-weight: 500; text-decoration: none">補完待ち<span style="font-size: 12px; font-weight: 700; color: #7A4300; background: #FCEFD9; padding: 0 8px; border-radius: 999px">2</span></a>
+<a href="Full-Import.dc.html" aria-current="page" style="height: 44px; box-sizing: border-box; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 10px; background: #EEF1FC; color: #1A2C80; font-size: 14px; font-weight: 700; text-decoration: none">取り込み</a>
+</nav>
+</div>
+</header>
+
+<main style="max-width: 1160px; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 700">Facebook から取り込む</h1>
+<p style="margin: 0; font-size: 14px; color: #55555E">Facebook の「個人データをダウンロード」で書き出したファイルから、音楽リンクを含む投稿を探して記録にします。</p>
+</div>
+
+<ol aria-label="手順" style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px">
+<li style="display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 8px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E2E0DA; font-size: 13px; color: #55555E"><span style="width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: #DCE3F9"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m2.5 6.2 2.2 2.2 4.8-4.9" stroke="#1A2C80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>ファイルを選ぶ</li>
+<li aria-current="step" style="display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 8px; border-radius: 999px; background: #2446C8; font-size: 13px; font-weight: 700; color: #FFFFFF"><span style="width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: #FFFFFF; color: #2446C8; font-family: 'IBM Plex Mono', monospace; font-size: 12px">2</span>取り込む投稿を選ぶ</li>
+<li style="display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 8px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E2E0DA; font-size: 13px; color: #55555E"><span style="width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: #EEECE6; font-family: 'IBM Plex Mono', monospace; font-size: 12px">3</span>完了</li>
+</ol>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<div style="flex: 1 1 320px; background: #FFFFFF; border: 1px solid #E2E0DA; border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; color: #55555E">選んだファイル</span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 14px">facebook-export-2026-12-13.zip</span>
+<span style="font-size: 13px; color: #55555E">前回の取り込み <span style="font-family: 'IBM Plex Mono', monospace; color: #1A1A1E">2026-10-01</span> より後の投稿だけを表示しています</span>
+</div>
+<div style="flex: 1 1 320px; background: #FFFFFF; border: 1px solid #E2E0DA; border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; color: #55555E">音楽リンクを含む投稿</span>
+<span style="font-size: 22px; font-weight: 700"><span style="font-family: 'IBM Plex Mono', monospace">14</span> 件</span>
+<span style="font-size: 13px; color: #55555E">新規 12 件・記録済み 2 件（取り込みません）</span>
+</div>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #E2E0DA; border-radius: 14px; overflow-x: auto">
+<table class="it" style="width: 100%; min-width: 820px; font-size: 14px; border-radius: 14px">
+<thead>
+<tr>
+<th scope="col" style="width: 6%; text-align: left; padding: 10px 16px; border-bottom: 1px solid #E2E0DA; background: #FAF9F6"><input type="checkbox" checked="" aria-label="新規をすべて選ぶ" style="width: 18px; height: 18px; margin: 0; accent-color: #2446C8"></th>
+<th scope="col" style="width: 12%; text-align: left; padding: 10px 16px; font-size: 12px; font-weight: 700; color: #55555E; border-bottom: 1px solid #E2E0DA; background: #FAF9F6">投稿日</th>
+<th scope="col" style="width: 40%; text-align: left; padding: 10px 16px; font-size: 12px; font-weight: 700; color: #55555E; border-bottom: 1px solid #E2E0DA; background: #FAF9F6">投稿文 → メモ</th>
+<th scope="col" style="width: 24%; text-align: left; padding: 10px 16px; font-size: 12px; font-weight: 700; color: #55555E; border-bottom: 1px solid #E2E0DA; background: #FAF9F6">リンク</th>
+<th scope="col" style="width: 18%; text-align: left; padding: 10px 16px; font-size: 12px; font-weight: 700; color: #55555E; border-bottom: 1px solid #E2E0DA; background: #FAF9F6">状態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: 12px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle"><input type="checkbox" checked="" aria-label="2026-12-12 の投稿を取り込む" style="width: 18px; height: 18px; margin: 0; accent-color: #2446C8"></td>
+<td style="padding: 12px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle; font-family: 'IBM Plex Mono', monospace">2026-12-12</td>
+<td style="padding: 12px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle">今日の一曲。イントロから一気に持っていかれた</td>
+<td style="padding: 12px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #55555E">youtube.com/watch?v=…</td>
+<td style="padding: 12px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle"><span style="font-size: 12px; font-weight: 700; color: #1A2C80; background: #DCE3F9; padding: 2px 10px; border-radius: 999px">新規</span></td>
+</tr>
+<tr>
+<td style="padding: 12px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle"><input type="checkbox" checked="" aria-label="2026-11-30 の投稿を取り込む" style="width: 18px; height: 18px; margin: 0; accent-color: #2446C8"></td>
+<td style="padding: 12px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle; font-family: 'IBM Plex Mono', monospace">2026-11-30</td>
+<td style="padding: 12px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle">友人のおすすめ。歌詞をちゃんと読みたい</td>
+<td style="padding: 12px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #55555E">youtube.com/watch?v=…</td>
+<td style="padding: 12px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle"><span style="font-size: 12px; font-weight: 700; color: #1A2C80; background: #DCE3F9; padding: 2px 10px; border-radius: 999px">新規</span></td>
+</tr>
+<tr>
+<td style="padding: 12px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle; background: #FAF9F6"><input type="checkbox" disabled="" aria-label="2026-11-28 の投稿（記録済み）" style="width: 18px; height: 18px; margin: 0"></td>
+<td style="padding: 12px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle; font-family: 'IBM Plex Mono', monospace; color: #55555E; background: #FAF9F6">2026-11-28</td>
+<td style="padding: 12px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle; color: #55555E; background: #FAF9F6">作業用にずっとリピートしてる</td>
+<td style="padding: 12px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #55555E; background: #FAF9F6">youtube.com/watch?v=…</td>
+<td style="padding: 12px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle; background: #FAF9F6"><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px"><span style="font-size: 12px; font-weight: 500; color: #3A3A40; background: #EEECE6; padding: 2px 10px; border-radius: 999px">記録済み</span><a href="Full-Detail-auto.dc.html" style="font-size: 12px">同じ日・同じ URL の記録</a></div></td>
+</tr>
+<tr>
+<td style="padding: 12px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle"><input type="checkbox" checked="" aria-label="2026-11-03 の投稿を取り込む" style="width: 18px; height: 18px; margin: 0; accent-color: #2446C8"></td>
+<td style="padding: 12px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle; font-family: 'IBM Plex Mono', monospace">2026-11-03</td>
+<td style="padding: 12px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle">来年のライブ、行けたらいいな</td>
+<td style="padding: 12px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #55555E">open.spotify.com/track/…</td>
+<td style="padding: 12px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle"><span style="font-size: 12px; font-weight: 700; color: #1A2C80; background: #DCE3F9; padding: 2px 10px; border-radius: 999px">新規</span></td>
+</tr>
+<tr>
+<td style="padding: 12px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle"><input type="checkbox" aria-label="2026-10-21 の投稿を取り込む" style="width: 18px; height: 18px; margin: 0; accent-color: #2446C8"></td>
+<td style="padding: 12px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle; font-family: 'IBM Plex Mono', monospace">2026-10-21</td>
+<td style="padding: 12px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle">（ライブ配信の告知リンク）</td>
+<td style="padding: 12px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #55555E">youtube.com/live/…</td>
+<td style="padding: 12px 16px; border-bottom: 1px solid #ECEAE4; vertical-align: middle"><span style="font-size: 12px; font-weight: 700; color: #1A2C80; background: #DCE3F9; padding: 2px 10px; border-radius: 999px">新規</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<span style="font-size: 13px; color: #55555E">ほか 9 件。曲ではない投稿はチェックを外してください。</span>
+
+<fieldset style="margin: 0; border: 1px solid #E2E0DA; border-radius: 14px; background: #FFFFFF; padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 4px 28px">
+<legend style="padding: 0 6px; font-size: 13px; font-weight: 700">取り込み方</legend>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px"><input type="checkbox" checked="" style="width: 18px; height: 18px; margin: 0; accent-color: #2446C8">投稿日を記録日時にする</label>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px"><input type="checkbox" checked="" style="width: 18px; height: 18px; margin: 0; accent-color: #2446C8">投稿文をメモに入れる</label>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px"><input type="checkbox" style="width: 18px; height: 18px; margin: 0; accent-color: #2446C8">タグ「facebook」を付ける</label>
+</fieldset>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<span style="font-size: 13px; color: #55555E">取り込んだ記録は「補完待ち」に入り、あとで曲名とアーティストをまとめて取得できます。</span>
+<div style="display: flex; gap: 12px">
+<a href="Full-Home.dc.html" style="height: 48px; box-sizing: border-box; padding: 0 20px; display: inline-flex; align-items: center; border: 1px solid #C9C6BE; border-radius: 10px; color: #1A1A1E; font-size: 15px; font-weight: 500; text-decoration: none; background: #FFFFFF">キャンセル</a>
+<a href="Full-Fill.dc.html" style="height: 48px; box-sizing: border-box; padding: 0 22px; display: inline-flex; align-items: center; background: #2446C8; border-radius: 10px; color: #FFFFFF; font-size: 15px; font-weight: 700; text-decoration: none">11 件を取り込む</a>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1200}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

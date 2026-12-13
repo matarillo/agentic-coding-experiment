@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>詳細画面 — 入力中</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2446C8}a:hover{color:#1A3396}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F3EF; color: #1A1A1E; font-family: 'Noto Sans JP', system-ui, sans-serif; font-size: 15px; line-height: 1.6">
+
+<header style="background: #FFFFFF; border-bottom: 1px solid #E2E0DA">
+<div style="max-width: 760px; margin: 0 auto; padding: 0 24px; height: 64px; display: flex; align-items: center; gap: 16px">
+<a href="Dialog-back.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 14px 0 10px; margin-left: -10px; display: inline-flex; align-items: center; gap: 6px; border-radius: 10px; color: #1A1A1E; font-size: 15px; font-weight: 500; text-decoration: none"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M11 3.5 5.5 9l5.5 5.5" stroke="#1A1A1E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>戻る</a>
+<span style="font-size: 15px; font-weight: 700">記録の詳細</span>
+<div style="margin-left: auto; display: flex; align-items: center; gap: 4px">
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: #7A4300; background: #FCEFD9; padding: 3px 10px; border-radius: 999px"><svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="4" fill="#C26A00"></circle></svg>未保存の変更あり</span>
+<button type="button" style="height: 44px; padding: 0 12px; background: transparent; border: none; border-radius: 10px; color: #55555E; font-family: inherit; font-size: 13px; text-decoration: underline; cursor: pointer">変更を取り消す</button>
+</div>
+</div>
+</header>
+
+<main style="max-width: 760px; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-direction: column; gap: 16px">
+
+<form style="background: #FFFFFF; border: 1px solid #E2E0DA; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="e-url" style="font-size: 14px; font-weight: 700">URL</label>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<input id="e-url" type="url" value="https://www.youtube.com/watch?v=…" style="flex: 1 1 280px; min-width: 0; height: 48px; box-sizing: border-box; padding: 0 14px; border: 1px solid #C9C6BE; border-radius: 10px; font-family: 'IBM Plex Mono', monospace; font-size: 15px; color: #1A1A1E; background: #FFFFFF">
+<a href="https://www.youtube.com/" style="flex: 0 0 auto; height: 48px; box-sizing: border-box; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #D6D3CB; border-radius: 10px; color: #1A1A1E; font-size: 14px; text-decoration: none"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M5.5 2.5H2.5v9h9v-3M8 2h4v4M12 2 6.5 7.5" stroke="#1A1A1E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>開く</a>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="e-title" style="font-size: 14px; font-weight: 700">曲名</label>
+<input id="e-title" type="text" value="丸の内サディスティック" style="height: 48px; box-sizing: border-box; padding: 0 14px; border: 1px solid #C9C6BE; border-radius: 10px; font-family: inherit; font-size: 15px; color: #1A1A1E; background: #FFFFFF">
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="e-artist" style="font-size: 14px; font-weight: 700">アーティスト</label>
+<input id="e-artist" type="text" value="椎名林檎" style="height: 48px; box-sizing: border-box; padding: 0 14px; border: 1px solid #C9C6BE; border-radius: 10px; font-family: inherit; font-size: 15px; color: #1A1A1E; background: #FFFFFF">
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="e-memo" style="font-size: 14px; font-weight: 700">ひとことメモ</label>
+<textarea id="e-memo" rows="3" style="height: 96px; box-sizing: border-box; padding: 12px 14px; border: 1px solid #C9C6BE; border-radius: 10px; font-family: inherit; font-size: 15px; line-height: 1.6; color: #1A1A1E; background: #FFFFFF; resize: vertical">作業BGMにちょうど良い。ベースラインを追いながら聴く。</textarea>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="e-tag" style="font-size: 14px; font-weight: 700">タグ</label>
+<div style="min-height: 48px; box-sizing: border-box; padding: 6px 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; border: 2px solid #2446C8; box-shadow: 0 0 0 4px #DCE3F9; border-radius: 10px; background: #FFFFFF">
+<span style="display: inline-flex; align-items: center; gap: 2px; font-size: 13px; color: #3A3A40; background: #EEECE6; padding: 0 2px 0 10px; border-radius: 999px">作業bgm<button type="button" aria-label="タグ「作業bgm」を外す" style="width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: none; border-radius: 999px; cursor: pointer"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="m2 2 6 6M8 2 2 8" stroke="#55555E" stroke-width="1.5" stroke-linecap="round"></path></svg></button></span>
+<span style="display: inline-flex; align-items: center; gap: 2px; font-size: 13px; color: #3A3A40; background: #EEECE6; padding: 0 2px 0 10px; border-radius: 999px">jazz<button type="button" aria-label="タグ「jazz」を外す" style="width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: none; border-radius: 999px; cursor: pointer"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="m2 2 6 6M8 2 2 8" stroke="#55555E" stroke-width="1.5" stroke-linecap="round"></path></svg></button></span>
+<input id="e-tag" type="text" value="ベース" style="flex: 1 1 120px; min-width: 0; height: 32px; padding: 0 6px; border: none; outline: none; font-family: inherit; font-size: 15px; color: #1A1A1E; background: transparent">
+</div>
+<span style="font-size: 12px; color: #55555E">Enter かカンマで追加。英字は小文字・全角は半角にそろえて保存します。</span>
+</div>
+</form>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 4px 0">
+<span style="font-size: 13px; color: #55555E">記録日時 <span style="font-family: 'IBM Plex Mono', monospace">2026-11-28 22:41</span>　最終更新 <span style="font-family: 'IBM Plex Mono', monospace">2026-11-29 09:12</span></span>
+<a href="Dialog-delete.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border-radius: 10px; color: #B3261E; font-size: 14px; font-weight: 500; text-decoration: none"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4" stroke="#B3261E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>この記録を削除</a>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
