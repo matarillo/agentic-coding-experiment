@@ -3,7 +3,12 @@ import {
   counts,
   incomplete,
   lookup,
-  MissingVideo,
+  exclusionLabel,
+  exclusionReason,
+  isYouTubeChannel,
+  clearedExclusion,
+  type Exclusion,
+  UnavailableVideo,
   needsFill,
   normalize,
   service,
@@ -90,9 +95,14 @@ export function Detail({ entry, fresh, records, open, save, back, remove }: Deta
   const modal = useRef<HTMLDialogElement>(null)
   const [auto, setAuto] = useState<Awaited<ReturnType<typeof lookup>>>()
   const [initial] = useState({ entry, save })
+  const channel = isYouTubeChannel(draft.url)
 
   useEffect(() => {
     if (!fresh) return
+    if (isYouTubeChannel(initial.entry.url)) {
+      setBusy(false)
+      return
+    }
     let cancelled = false
     async function acquire() {
       try {
@@ -215,11 +225,21 @@ export function Detail({ entry, fresh, records, open, save, back, remove }: Deta
           {busy ? '処理中…' : notice}
         </div>
       )}
-      {draft.videoMissing && (
+      {channel ? (
         <p className="ed-status">
-          動画が見つからなかったため、一括処理の対象外です。URL
-          を修正するか、再取得に成功して保存すると対象外の設定が解除されます。
+          <strong>チャンネルのリンクです</strong>
+          <br />
+          自動補完には個別の動画 URL
+          が必要です。チャンネルのまま曲名とアーティストを手入力することもできます。
         </p>
+      ) : (
+        exclusionLabel(draft) && (
+          <p className="ed-status">
+            <strong>補完対象外　{exclusionLabel(draft)}</strong>
+            <br />
+            URL を修正するか、再取得に成功して保存すると対象外の設定が解除されます。
+          </p>
+        )
       )}
       {duplicate && (
         <div className="ed-row">
@@ -263,23 +283,25 @@ export function Detail({ entry, fresh, records, open, save, back, remove }: Deta
             </div>
           ))}
         </div>
-        <small>
-          {draft.sourceTitle && '取得元の動画タイトル：' + draft.sourceTitle}
-          <button
-            className="link"
-            disabled={!valid}
-            onClick={() =>
-              run(async () => {
-                const info = await lookup(draft.url)
-                setDraft({ ...draft, ...info, videoMissing: false })
-                setAuto(info)
-                setNotice('取得結果を反映しました。内容を確認して保存してください。')
-              })
-            }
-          >
-            {draft.sourceTitle ? 'もう一度取得' : 'URL から取得'}
-          </button>
-        </small>
+        {!channel && (
+          <small>
+            {draft.sourceTitle && '取得元の動画タイトル：' + draft.sourceTitle}
+            <button
+              className="link"
+              disabled={!valid}
+              onClick={() =>
+                run(async () => {
+                  const info = await lookup(draft.url)
+                  setDraft({ ...draft, ...info, ...clearedExclusion })
+                  setAuto(info)
+                  setNotice('取得結果を反映しました。内容を確認して保存してください。')
+                })
+              }
+            >
+              {draft.sourceTitle ? 'もう一度取得' : 'URL から取得'}
+            </button>
+          </small>
+        )}
         <label>
           ひとことメモ
           <textarea
@@ -443,6 +465,7 @@ export function Fill({ records, save, open }: Props) {
   const [restoring, setRestoring] = useState<number>()
   const [limit, setLimit] = useState(50)
   const [missingLimit, setMissingLimit] = useState(50)
+  const [filter, setFilter] = useState<'all' | Exclusion>('all')
   const missingSection = useRef<HTMLElement>(null)
   const writes = useRef(new Map<number, Promise<string>>())
   const active = useRef(true)
@@ -454,9 +477,17 @@ export function Fill({ records, save, open }: Props) {
     }
   }, [])
   const pending = records.filter(needsFill)
-  const missing = records.filter((e) => e.videoMissing)
+  const excluded = records.filter((e) => exclusionReason(e))
+  const filters = {
+    all: 'すべて',
+    videoForbidden: 'アクセス拒否',
+    videoMissing: '見つからない動画',
+    videoUnplayable: '再生不可',
+    channel: 'チャンネル',
+  }
+  const filtered = filter === 'all' ? excluded : excluded.filter((e) => exclusionReason(e) === filter)
   const rows = records.filter(
-    (e) => !e.videoMissing && (incomplete(e) || status[e.id] === '取得済み' || drafts[e.id]),
+    (e) => !exclusionLabel(e) && (incomplete(e) || status[e.id] === '取得済み' || drafts[e.id]),
   )
   const busy = !!batch || restoring !== undefined
   const blocked = busy || !!Object.keys(drafts).length
@@ -468,7 +499,7 @@ export function Fill({ records, save, open }: Props) {
   async function restore(e: Entry) {
     setRestoring(e.id)
     try {
-      await save({ ...e, videoMissing: false })
+      await save({ ...e, ...clearedExclusion })
       report(e.id, '')
       setSummary(incomplete(e) ? '1 件を補完待ちに戻しました。' : '対象外の設定を解除しました。')
     } catch (error) {
@@ -486,26 +517,26 @@ export function Fill({ records, save, open }: Props) {
     let success = 0,
       moved = 0,
       done = 0
-    const absent = new Set<string>()
+    const unavailable = new Map<string, UnavailableVideo>()
     for (const e of targets) {
       if (!active.current || stop.current) break
       setSummary((checking ? '動画を確認中' : '取得中') + '　' + (done + 1) + ' / ' + targets.length + ' 件')
       report(e.id, '確認中…')
       try {
-        const info = absent.has(e.url)
-          ? null
-          : await lookup(e.url).catch((error) => {
-              if (!(error instanceof MissingVideo)) throw error
-              absent.add(e.url)
-              return null
-            })
+        const info =
+          unavailable.get(e.url) ??
+          (await lookup(e.url).catch((error) => {
+            if (!(error instanceof UnavailableVideo)) throw error
+            unavailable.set(e.url, error)
+            return error
+          }))
         if (!active.current) return
-        if (!info) {
-          await save({ ...e, videoMissing: true })
+        if (info instanceof UnavailableVideo) {
+          await save({ ...e, ...clearedExclusion, [info.reason]: true })
           report(e.id, '')
           moved++
         } else if (checking) {
-          report(e.id, '動画あり')
+          report(e.id, '取得可能')
           success++
         } else {
           const result = await save({
@@ -530,7 +561,7 @@ export function Fill({ records, save, open }: Props) {
       (done < targets.length ? '中断しました。' : '') +
         done +
         ' 件を処理　' +
-        (checking ? '動画あり ' : '取得済み ') +
+        (checking ? '取得可能 ' : '取得済み ') +
         success +
         ' 件　今回の移動 ' +
         moved +
@@ -573,7 +604,7 @@ export function Fill({ records, save, open }: Props) {
         <h1>
           補完待ち <small>{pending.length} 件</small>
         </h1>
-        {!!missing.length && (
+        {!!excluded.length && (
           <button
             className="link"
             onClick={() => {
@@ -581,20 +612,20 @@ export function Fill({ records, save, open }: Props) {
               missingSection.current?.scrollIntoView()
             }}
           >
-            見つからなかった動画 {missing.length} 件 ↓
+            補完対象外 {excluded.length} 件 ↓
           </button>
         )}
       </div>
-      <p>「まとめて取得」は空欄だけを埋めます。「動画の有無を確認」は曲名とアーティストを変更しません。</p>
+      <p>「まとめて取得」は空欄だけを埋めます。「取得できるか確認」は曲名とアーティストを変更しません。</p>
       <p className="muted">
-        どちらの操作でも、見つからなかった動画は下の一覧に移し、次回から対象外にします。
+        アクセス拒否・動画が見つからない・再生不可の場合は、下の一覧に移し、次回から対象外にします。
       </p>
       <div className="ed-tools">
         <button className="primary" disabled={blocked || !targets.length} onClick={() => acquire('fill')}>
           まとめて取得
         </button>
         <button disabled={blocked || !targets.length} onClick={() => acquire('check')}>
-          動画の有無を確認
+          取得できるか確認
         </button>
         {!batch && <small>対象　YouTube {targets.length} 件</small>}
         {batch && (
@@ -673,39 +704,67 @@ export function Fill({ records, save, open }: Props) {
           入力欄から離れると保存されます。曲名とアーティストがそろうと次回の補完対象から外れます。
         </p>
       )}
-      {!!missing.length && (
+      {!!excluded.length && (
         <section className="ed-missing" ref={missingSection} tabIndex={-1} aria-labelledby="missing-heading">
-          <h2 id="missing-heading">見つからなかった動画　{missing.length} 件</h2>
+          <h2 id="missing-heading">補完対象外　{excluded.length} 件</h2>
           <p className="muted">
-            記録とメモは残っています。詳細で URL
-            を修正するか、もう一度確認したい記録を補完待ちに戻してください。
+            「再生不可」は YouTube
+            が再生できないと表示した動画です。「アクセス拒否」は動画情報を取得できず、再生できるかは不明です。
+            再試行するには「補完待ちに戻す」を押してください。チャンネルは「詳細を編集」で個別の動画 URL
+            に変更すると補完できます。
           </p>
-          <ul className="panel">
-            {missing.slice(0, missingLimit).map((e) => (
-              <li key={e.id}>
-                <time dateTime={e.created_at}>{date(e.created_at)}</time>
-                <div>
-                  {(e.title || e.artist) && (
-                    <strong>{[e.title, e.artist].filter(Boolean).join(' ／ ')}</strong>
-                  )}
-                  <a href={e.url} target="_blank" rel="noreferrer">
-                    {e.url} ↗
-                  </a>
-                  {e.memo && <small title={e.memo}>{e.memo}</small>}
-                  {status[e.id] && <p role="alert">{status[e.id]}</p>}
-                </div>
-                <button className="link" disabled={blocked} onClick={() => open(e)}>
-                  詳細を編集
-                </button>
-                <button disabled={blocked} onClick={() => restore(e)}>
-                  {restoring === e.id ? '保存中…' : incomplete(e) ? '補完待ちに戻す' : '対象外を解除'}
-                </button>
-              </li>
+          <div className="ed-tools" role="group" aria-label="補完対象外の理由で絞り込む">
+            {(Object.keys(filters) as (keyof typeof filters)[]).map((key) => (
+              <button
+                key={key}
+                aria-pressed={filter === key}
+                onClick={() => {
+                  setFilter(key)
+                  setMissingLimit(50)
+                }}
+              >
+                {filters[key]}{' '}
+                {key === 'all' ? excluded.length : excluded.filter((e) => exclusionReason(e) === key).length}{' '}
+                件
+              </button>
             ))}
-          </ul>
-          {missing.length > missingLimit && (
+          </div>
+          {!filtered.length && <p>この理由で対象外になった記録はありません。</p>}
+          {!!filtered.length && (
+            <ul className="panel">
+              {filtered.slice(0, missingLimit).map((e) => (
+                <li key={e.id}>
+                  <span>
+                    <time dateTime={e.created_at}>{date(e.created_at)}</time>
+                    <span className="ed-reason" data-forbidden={e.videoForbidden}>
+                      {exclusionLabel(e)}
+                    </span>
+                  </span>
+                  <div>
+                    {(e.title || e.artist) && (
+                      <strong>{[e.title, e.artist].filter(Boolean).join(' ／ ')}</strong>
+                    )}
+                    <a href={e.url} target="_blank" rel="noreferrer">
+                      {e.url} ↗
+                    </a>
+                    {e.memo && <small title={e.memo}>{e.memo}</small>}
+                    {status[e.id] && <p role="alert">{status[e.id]}</p>}
+                  </div>
+                  <button className="link" disabled={blocked} onClick={() => open(e)}>
+                    詳細を編集
+                  </button>
+                  {exclusionReason(e) !== 'channel' && (
+                    <button disabled={blocked} onClick={() => restore(e)}>
+                      {restoring === e.id ? '保存中…' : incomplete(e) ? '補完待ちに戻す' : '対象外を解除'}
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          {filtered.length > missingLimit && (
             <button onClick={() => setMissingLimit(missingLimit + 50)}>
-              さらに表示（残り {missing.length - missingLimit} 件）
+              さらに表示（残り {filtered.length - missingLimit} 件）
             </button>
           )}
         </section>

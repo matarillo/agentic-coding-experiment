@@ -1,9 +1,11 @@
 package metadata
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -19,6 +21,9 @@ type Info struct {
 
 var video = regexp.MustCompile("^[a-zA-Z0-9_-]{11}$")
 var ErrMissing = errors.New("YouTube で動画が見つかりませんでした")
+var ErrForbidden = errors.New("YouTube が動画情報へのアクセスを拒否しました（403）")
+var ErrUnplayable = errors.New("YouTube で動画を再生できません")
+var errNoTitle = errors.New("YouTube から動画タイトルを取得できませんでした")
 var suffix = regexp.MustCompile(`(?i)\s*[（(【\[][^）)】\]]*(official|music video|mv|lyrics|audio|公式)[^）)】\]]*[）)】\]]\s*$`)
 
 // VideoID identifies the video independently of the share URL format.
@@ -81,10 +86,48 @@ func Lookup(ctx context.Context, raw string) (Info, error) {
 		return Info{}, failed
 	}
 	defer resp.Body.Close()
-	return readInfo(resp)
+	info, err := readInfo(resp)
+	if errors.Is(err, errNoTitle) && unplayable(ctx, id) {
+		return Info{}, ErrUnplayable
+	}
+	return info, err
+}
+
+// Only check the watch page when oEmbed returned a valid but untitled response.
+// Login prompts, timeouts and changes to YouTube's markup must remain retryable.
+func unplayable(ctx context.Context, id string) bool {
+	req, err := http.NewRequestWithContext(ctx, "GET", "https://www.youtube.com/watch?v="+id+"&hl=ja", nil)
+	if err != nil {
+		return false
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return false
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return false
+	}
+	page, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+	return err == nil && playerUnplayable(page)
+}
+
+var playerAssignment = regexp.MustCompile(`\bytInitialPlayerResponse\s*=\s*\{`)
+
+func playerUnplayable(page []byte) bool {
+	match := playerAssignment.FindIndex(page)
+	if match == nil {
+		return false
+	}
+	var player struct{ PlayabilityStatus struct{ Status string } }
+	err := json.NewDecoder(bytes.NewReader(page[match[1]-1:])).Decode(&player)
+	return err == nil && player.PlayabilityStatus.Status == "UNPLAYABLE"
 }
 
 func readInfo(resp *http.Response) (Info, error) {
+	if resp.StatusCode == http.StatusForbidden {
+		return Info{}, ErrForbidden
+	}
 	if resp.StatusCode == http.StatusNotFound || resp.StatusCode == http.StatusGone {
 		return Info{}, ErrMissing
 	}
@@ -92,8 +135,11 @@ func readInfo(resp *http.Response) (Info, error) {
 		Title  string
 		Author string `json:"author_name"`
 	}
-	if resp.StatusCode != 200 || json.NewDecoder(resp.Body).Decode(&data) != nil || data.Title == "" {
+	if resp.StatusCode != 200 || json.NewDecoder(resp.Body).Decode(&data) != nil {
 		return Info{}, errors.New("YouTube から情報を取得できませんでした。時間をおいて再試行してください")
+	}
+	if strings.TrimSpace(data.Title) == "" {
+		return Info{}, errNoTitle
 	}
 	return parse(data.Title, data.Author), nil
 }

@@ -193,7 +193,10 @@ export default function Import({
               <input type="checkbox" checked={tag} onChange={() => setTag(!tag)} /> タグ「facebook」を付ける
             </label>
           </fieldset>
-          <p>取り込んだ記録は「補完待ち」に入り、あとで曲名とアーティストをまとめて取得できます。</p>
+          <p>
+            取り込んだ YouTube
+            動画は「補完待ち」でまとめて取得できます。チャンネルは「補完対象外」に表示されます。
+          </p>
           <button className="primary" disabled={busy || !chosen.length} onClick={submit}>
             {chosen.length} 件を取り込む
           </button>

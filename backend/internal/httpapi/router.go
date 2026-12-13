@@ -49,6 +49,16 @@ func New(db *sql.DB, assets fs.FS) http.Handler {
 			return
 		}
 		info, err := metadata.Lookup(r.Context(), e.URL)
+		if errors.Is(err, metadata.ErrUnplayable) {
+			w.Header().Set("X-YouTube-Status", "UNPLAYABLE")
+			http.Error(w, err.Error(), http.StatusUnprocessableEntity)
+			return
+		}
+		if errors.Is(err, metadata.ErrForbidden) {
+			w.Header().Set("X-YouTube-Status", "403")
+			http.Error(w, err.Error(), http.StatusForbidden)
+			return
+		}
 		if errors.Is(err, metadata.ErrMissing) {
 			http.Error(w, err.Error(), http.StatusGone)
 			return

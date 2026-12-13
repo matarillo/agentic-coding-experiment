@@ -9,6 +9,8 @@ export interface Entry {
   sourceTitle: string
   importKey: string
   videoMissing: boolean
+  videoForbidden: boolean
+  videoUnplayable: boolean
   tags: string[]
 }
 export type Page = 'home' | 'period' | 'artist' | 'fill' | 'import'
@@ -47,8 +49,48 @@ export function service(url: string) {
   }
 }
 export const incomplete = (e: Entry) => !e.title.trim() || !e.artist.trim()
-export const needsFill = (e: Entry) => !e.videoMissing && incomplete(e)
-export class MissingVideo extends Error {}
+
+// Match explicit channel routes only. A bare /name may be another YouTube feature.
+export function isYouTubeChannel(raw: string) {
+  try {
+    const url = new URL(raw)
+    if (!['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com'].includes(url.hostname))
+      return false
+    const path = decodeURIComponent(url.pathname)
+    return /^\/(?:@[^/]+|(?:channel|user|c)\/[^/]+)(?:\/(?:featured|videos|shorts|streams|playlists|community|posts|channels|about|search|podcasts|releases|store|live))?\/?$/.test(
+      path,
+    )
+  } catch {
+    return false
+  }
+}
+
+export const exclusionLabels = {
+  videoForbidden: 'アクセス拒否（403）',
+  videoMissing: '動画が見つかりません',
+  videoUnplayable: '再生不可',
+  channel: 'チャンネル',
+}
+export type Exclusion = keyof typeof exclusionLabels
+export const clearedExclusion = { videoMissing: false, videoForbidden: false, videoUnplayable: false }
+export function exclusionReason(e: Entry): Exclusion | undefined {
+  if (e.videoUnplayable) return 'videoUnplayable'
+  if (e.videoForbidden) return 'videoForbidden'
+  if (e.videoMissing) return 'videoMissing'
+  if (incomplete(e) && isYouTubeChannel(e.url)) return 'channel'
+}
+export function exclusionLabel(e: Entry) {
+  const reason = exclusionReason(e)
+  return reason ? exclusionLabels[reason] : ''
+}
+export const needsFill = (e: Entry) => !exclusionLabel(e) && incomplete(e)
+export class UnavailableVideo extends Error {
+  readonly reason: keyof typeof clearedExclusion
+  constructor(message: string, reason: keyof typeof clearedExclusion) {
+    super(message)
+    this.reason = reason
+  }
+}
 
 export async function request<T>(path: string, method = 'GET', data?: unknown): Promise<T> {
   const response = await fetch('/api/' + path, {
@@ -56,11 +98,20 @@ export async function request<T>(path: string, method = 'GET', data?: unknown): 
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   })
-  if (path === 'metadata' && response.status === 410) throw new MissingVideo((await response.text()).trim())
+  if (path === 'metadata' && !response.ok) {
+    const status = response.headers.get('X-YouTube-Status')
+    const message = (await response.text()).trim() || '通信に失敗しました'
+    if (response.status === 410) throw new UnavailableVideo(message, 'videoMissing')
+    if (response.status === 403 && status === '403') throw new UnavailableVideo(message, 'videoForbidden')
+    if (response.status === 422 && status === 'UNPLAYABLE')
+      throw new UnavailableVideo(message, 'videoUnplayable')
+    throw new Error(message)
+  }
   if (!response.ok) throw new Error((await response.text()).trim() || '通信に失敗しました')
   return response.json()
 }
 export async function lookup(url: string) {
+  if (isYouTubeChannel(url)) throw new Error('チャンネルの URL からは動画情報を取得できません。')
   if (service(url) !== 'YouTube') throw new Error(service(url) + ' は自動取得に未対応です')
   return request<Pick<Entry, 'title' | 'artist' | 'sourceTitle'>>('metadata', 'POST', { url })
 }

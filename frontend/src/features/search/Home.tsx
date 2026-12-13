@@ -1,5 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { counts, incomplete, needsFill, month, normalize, service, type Entry, type Props } from '../../model'
+import {
+  counts,
+  exclusionLabel,
+  incomplete,
+  needsFill,
+  month,
+  normalize,
+  service,
+  type Entry,
+  type Props,
+} from '../../model'
 import './home.css'
 
 type Capture = (url: string) => Promise<void>
@@ -512,9 +522,10 @@ export default function Home({
                         {incomplete(r) && (
                           <button
                             className="h-incomplete"
-                            onClick={() => (r.videoMissing ? open(r) : navigate('fill'))}
+                            title={exclusionLabel(r)}
+                            onClick={() => (exclusionLabel(r) ? open(r) : navigate('fill'))}
                           >
-                            {r.videoMissing ? '動画なし' : '未補完'}
+                            {exclusionLabel(r) ? '補完対象外' : '未補完'}
                           </button>
                         )}
                         {r.artist && (

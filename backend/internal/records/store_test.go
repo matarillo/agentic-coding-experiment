@@ -56,10 +56,36 @@ func TestVideoMissingMigration(t *testing.T) {
 	list[0].VideoMissing = false
 	write(list)
 	list = read(false)
-	list[0].VideoMissing = true
+	list[0].VideoForbidden = true
 	write(list)
-	list = read(true)
+	list = read(false)
+	if !list[0].VideoForbidden {
+		t.Fatal("403 exclusion was lost")
+	}
+	list[0].VideoForbidden = false
+	write(list)
+	list = read(false)
+	if list[0].VideoForbidden {
+		t.Fatal("403 exclusion was not cleared")
+	}
+	list[0].VideoForbidden = true
+	write(list)
+	list = read(false)
 	list[0].URL = "https://youtu.be/11111111111"
 	write(list)
-	read(false)
+	if read(false)[0].VideoForbidden {
+		t.Fatal("URL change retained 403 exclusion")
+	}
+	list = read(false)
+	list[0].VideoUnplayable = true
+	write(list)
+	list = read(false)
+	if !list[0].VideoUnplayable {
+		t.Fatal("unplayable exclusion was lost")
+	}
+	list[0].URL = "https://youtu.be/22222222222"
+	write(list)
+	if read(false)[0].VideoUnplayable {
+		t.Fatal("URL change retained unplayable exclusion")
+	}
 }

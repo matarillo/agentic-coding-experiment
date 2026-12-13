@@ -224,3 +224,28 @@
   font-size: 14px;
   color: #55555e;
 }
+.ed-missing .ed-tools {
+  gap: 6px;
+}
+.ed-missing .ed-tools button {
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: 20px;
+}
+.ed-missing button[aria-pressed='true'] {
+  background: #2446c8;
+  color: white;
+  border-color: #2446c8;
+}
+.ed-reason {
+  display: block;
+  margin-top: 4px;
+  background: #eeece6;
+  padding: 3px 9px;
+  font-size: 13px;
+  border-radius: 6px;
+}
+.ed-reason[data-forbidden='true'] {
+  color: #7a4300;
+  background: #fcefd9;
+}

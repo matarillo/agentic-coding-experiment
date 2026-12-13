@@ -12,17 +12,19 @@ import (
 )
 
 type Entry struct {
-	ID           int64     `json:"id"`
-	URL          string    `json:"url"`
-	Title        string    `json:"title"`
-	Artist       string    `json:"artist"`
-	Memo         string    `json:"memo"`
-	Created      time.Time `json:"created_at"`
-	Updated      time.Time `json:"updated_at"`
-	Source       string    `json:"sourceTitle"`
-	ImportKey    string    `json:"importKey"`
-	VideoMissing bool      `json:"videoMissing"`
-	Tags         []string  `json:"tags"`
+	ID              int64     `json:"id"`
+	URL             string    `json:"url"`
+	Title           string    `json:"title"`
+	Artist          string    `json:"artist"`
+	Memo            string    `json:"memo"`
+	Created         time.Time `json:"created_at"`
+	Updated         time.Time `json:"updated_at"`
+	Source          string    `json:"sourceTitle"`
+	ImportKey       string    `json:"importKey"`
+	VideoMissing    bool      `json:"videoMissing"`
+	VideoForbidden  bool      `json:"videoForbidden"`
+	VideoUnplayable bool      `json:"videoUnplayable"`
+	Tags            []string  `json:"tags"`
 }
 
 func Init(db *sql.DB) error {
@@ -31,26 +33,31 @@ func Init(db *sql.DB) error {
  id INTEGER PRIMARY KEY AUTOINCREMENT, url TEXT NOT NULL, title TEXT NOT NULL,
  artist TEXT NOT NULL,memo TEXT NOT NULL,created_at DATETIME NOT NULL,
  updated_at DATETIME NOT NULL, source_title TEXT NOT NULL, import_key TEXT UNIQUE,
- video_missing INTEGER NOT NULL DEFAULT 0);
+ video_missing INTEGER NOT NULL DEFAULT 0, video_forbidden INTEGER NOT NULL DEFAULT 0,
+ video_unplayable INTEGER NOT NULL DEFAULT 0);
  CREATE TABLE IF NOT EXISTS tags(
  record_id INTEGER REFERENCES records(id) ON DELETE CASCADE,
  name TEXT NOT NULL, PRIMARY KEY(record_id,name));`)
 	if err != nil {
 		return err
 	}
-	var exists bool
-	if err := db.QueryRow("SELECT EXISTS(SELECT 1 FROM pragma_table_info('records') WHERE name='video_missing')").Scan(&exists); err != nil {
-		return err
+	for _, column := range []string{"video_missing", "video_forbidden", "video_unplayable"} {
+		var exists bool
+		if err := db.QueryRow("SELECT EXISTS(SELECT 1 FROM pragma_table_info('records') WHERE name=?)", column).Scan(&exists); err != nil {
+			return err
+		}
+		if !exists {
+			if _, err := db.Exec("ALTER TABLE records ADD COLUMN " + column + " INTEGER NOT NULL DEFAULT 0"); err != nil {
+				return err
+			}
+		}
 	}
-	if !exists {
-		_, err = db.Exec("ALTER TABLE records ADD COLUMN video_missing INTEGER NOT NULL DEFAULT 0")
-	}
-	return err
+	return nil
 }
 
 func List(db *sql.DB) ([]Entry, error) {
 	rows, err := db.Query(`SELECT id,url,title,artist,memo,created_at,updated_at,source_title,
- coalesce(import_key,''),video_missing,coalesce(tags.name,'') FROM records LEFT JOIN tags ON id=record_id
+ coalesce(import_key,''),video_missing,video_forbidden,video_unplayable,coalesce(tags.name,'') FROM records LEFT JOIN tags ON id=record_id
  ORDER BY created_at DESC,id DESC,tags.rowid`)
 	if err != nil {
 		return nil, err
@@ -60,7 +67,7 @@ func List(db *sql.DB) ([]Entry, error) {
 	for rows.Next() {
 		var e Entry
 		var tag string
-		if err := rows.Scan(&e.ID, &e.URL, &e.Title, &e.Artist, &e.Memo, &e.Created, &e.Updated, &e.Source, &e.ImportKey, &e.VideoMissing, &tag); err != nil {
+		if err := rows.Scan(&e.ID, &e.URL, &e.Title, &e.Artist, &e.Memo, &e.Created, &e.Updated, &e.Source, &e.ImportKey, &e.VideoMissing, &e.VideoForbidden, &e.VideoUnplayable, &tag); err != nil {
 			return nil, err
 		}
 		if len(list) == 0 || list[len(list)-1].ID != e.ID {
@@ -121,6 +128,8 @@ func Save(db *sql.DB, list []Entry, importing bool) error {
 			var key any
 			e.ImportKey = ""
 			e.VideoMissing = false
+			e.VideoForbidden = false
+			e.VideoUnplayable = false
 			if importing {
 				if e.Created.IsZero() || e.Created.Year() < 2004 || e.Created.After(now.AddDate(0, 0, 1)) {
 					return fmt.Errorf("invalid post date")
@@ -161,8 +170,17 @@ func Save(db *sql.DB, list []Entry, importing bool) error {
 			}
 			if oldURL != e.URL {
 				e.VideoMissing = false
+				e.VideoForbidden = false
+				e.VideoUnplayable = false
 			}
-			if _, err := tx.Exec("UPDATE records SET url=?,title=?,artist=?,memo=?,source_title=?,video_missing=?,updated_at=? WHERE id=?", e.URL, e.Title, e.Artist, e.Memo, e.Source, e.VideoMissing, now, e.ID); err != nil {
+			if e.VideoUnplayable {
+				e.VideoForbidden = false
+				e.VideoMissing = false
+			}
+			if e.VideoForbidden {
+				e.VideoMissing = false
+			}
+			if _, err := tx.Exec("UPDATE records SET url=?,title=?,artist=?,memo=?,source_title=?,video_missing=?,video_forbidden=?,video_unplayable=?,updated_at=? WHERE id=?", e.URL, e.Title, e.Artist, e.Memo, e.Source, e.VideoMissing, e.VideoForbidden, e.VideoUnplayable, now, e.ID); err != nil {
 				return err
 			}
 			if _, err := tx.Exec("DELETE FROM tags WHERE record_id=?", e.ID); err != nil {
