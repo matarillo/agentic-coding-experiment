@@ -25,6 +25,16 @@ http://musiclog.localhost:8080/ を開く。ブラウザで開けない場合は
 - Facebook の投稿は JSON 形式で書き出す。投稿 JSON またはそれを含む ZIP を選ぶと、ローカルで投稿文と添付リンクから YouTube、Spotify、Apple Music などのリンクを抽出する。ファイルは 256 MiB まで、展開後の投稿 JSON は合計 64 MiB まで。大きい場合は投稿 JSON を個別に選ぶ。同一日・同一 URL は重複として除く。以前の投稿も選ぶには最新の取り込み済み投稿による絞り込みを外す。
 - 共有時は投稿文をコピーし、Facebook の画面で貼り付けてから自分で投稿する。
 
+## Facebook 取り込みの検証
+
+通常の `go test ./...` は架空の投稿で検証する。手元の書き出しファイルでも確認する場合は、`backend/` で環境変数 `MUSICLOG_FACEBOOK_EXPORT` に ZIP または JSON のパスを設定し、次を実行する。
+
+```sh
+go test -count=1 -v -run TestLocalFacebookExport ./internal/httpapi
+```
+
+候補が1件以上あるファイルを対象に、プレビュー、全件保存、重複拒否、保存した URL・投稿日時・メモの一致を確認する。テストにはメモリ上の SQLite を使い、投稿内容は出力しない。
+
 ## 構成
 
 - `backend/cmd/musiclog` で SQLite と HTTP サーバーを起動する。

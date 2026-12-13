@@ -14,10 +14,13 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"musiclog/internal/metadata"
 	"musiclog/internal/records"
 )
 
-var links = regexp.MustCompile(`https?://[^\s<>"「」]+`)
+var links = regexp.MustCompile(`https?://[^\s\p{Z}\p{So}<>"「」]+`)
+var itunesMusic = regexp.MustCompile(`^/(?:[a-z]{2}/)?(?:album|artist|song|music-video|playlist)/`)
+var postFile = regexp.MustCompile(`^(?:your_posts[^/]*|posts(?:_[0-9]+)?)\.json$`)
 var invalid = errors.New("Facebook の投稿を JSON 形式で書き出した ZIP または JSON を選んでください")
 
 // Some Facebook exports encode each UTF-8 byte as a Latin-1 code point.
@@ -59,12 +62,31 @@ func music(raw string) string {
 		}
 	}
 	host := strings.ToLower(u.Hostname())
+	if host == "itunes.apple.com" && itunesMusic.MatchString(u.Path) {
+		return raw
+	}
 	for _, domain := range []string{"youtube.com", "youtu.be", "spotify.com", "spotify.link", "music.apple.com", "soundcloud.com", "bandcamp.com", "music.amazon.co.jp", "music.amazon.com", "nicovideo.jp", "deezer.com", "tidal.com"} {
 		if host == domain || strings.HasSuffix(host, "."+domain) {
 			return raw
 		}
 	}
 	return ""
+}
+
+// Facebook often repeats an attachment in the post text with a different
+// scheme, shortened host, playback offset or tracking query.
+func linkIdentity(raw string) string {
+	if id := metadata.VideoID(raw); id != "" {
+		return "youtube:" + id
+	}
+	u, _ := url.Parse(raw) // validated by music
+	if u.Hostname() == "open.spotify.com" {
+		q := u.Query()
+		q.Del("si")
+		u.RawQuery = q.Encode()
+	}
+	u.Scheme = "https"
+	return u.String()
 }
 
 func Parse(data []byte) ([]records.Entry, error) {
@@ -109,10 +131,18 @@ func Parse(data []byte) ([]records.Entry, error) {
 					urls = append(urls, decode(d.External.URL))
 				}
 			}
+			inPost := map[string]bool{}
 			for _, raw := range append(urls, links.FindAllString(memo, -1)...) {
-				if link := music(raw); link != "" {
-					list = append(list, records.Entry{Created: time.Unix(p.Timestamp, 0).UTC(), URL: link, Memo: memo, Tags: []string{}})
+				link := music(raw)
+				if link == "" {
+					continue
 				}
+				id := linkIdentity(link)
+				if inPost[id] {
+					continue
+				}
+				inPost[id] = true
+				list = append(list, records.Entry{Created: time.Unix(p.Timestamp, 0).UTC(), URL: link, Memo: memo, Tags: []string{}})
 			}
 		}
 		return nil
@@ -125,10 +155,7 @@ func Parse(data []byte) ([]records.Entry, error) {
 		found := false
 		for _, file := range z.File {
 			name := strings.ToLower(path.Base(file.Name))
-			if !strings.HasSuffix(name, ".json") {
-				continue
-			}
-			if !strings.HasPrefix(name, "your_posts") && !strings.HasPrefix(name, "posts_") && name != "posts.json" {
+			if !postFile.MatchString(name) {
 				continue
 			}
 			f, err := file.Open()
@@ -149,13 +176,20 @@ func Parse(data []byte) ([]records.Entry, error) {
 		return nil, err
 	}
 	sort.SliceStable(list, func(i, j int) bool { return list[i].Created.After(list[j].Created) })
-	seen := map[string]bool{}
+	seen := map[string]int{}
 	unique := list[:0]
 	for _, e := range list {
-		if !seen[e.Key()] {
-			unique = append(unique, e)
-			seen[e.Key()] = true
+		key := e.Key()
+		if i, ok := seen[key]; ok {
+			// Duplicate export rows can contain the link alone in one part
+			// and the accompanying post text in another.
+			if strings.TrimSpace(unique[i].Memo) == "" {
+				unique[i].Memo = e.Memo
+			}
+			continue
 		}
+		seen[key] = len(unique)
+		unique = append(unique, e)
 	}
 	return unique, nil
 }

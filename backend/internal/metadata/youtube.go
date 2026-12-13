@@ -20,7 +20,8 @@ type Info struct {
 var video = regexp.MustCompile("^[a-zA-Z0-9_-]{11}$")
 var suffix = regexp.MustCompile(`(?i)\s*[（(【\[][^）)】\]]*(official|music video|mv|lyrics|audio|公式)[^）)】\]]*[）)】\]]\s*$`)
 
-func videoID(raw string) string {
+// VideoID identifies the video independently of the share URL format.
+func VideoID(raw string) string {
 	u, err := url.Parse(raw)
 	if err != nil {
 		return ""
@@ -31,7 +32,12 @@ func videoID(raw string) string {
 	case "youtu.be":
 		id = parts[0]
 	case "youtube.com", "music.youtube.com", "m.youtube.com", "youtube-nocookie.com":
-		if u.Path == "/watch" {
+		if u.Path == "/attribution_link" {
+			target, err := url.Parse(u.Query().Get("u"))
+			if err == nil && target.Host == "" && target.Path == "/watch" {
+				id = target.Query().Get("v")
+			}
+		} else if u.Path == "/watch" {
 			id = u.Query().Get("v")
 		} else if len(parts) == 2 && (parts[0] == "embed" || parts[0] == "shorts" || parts[0] == "live") {
 			id = parts[1]
@@ -42,6 +48,7 @@ func videoID(raw string) string {
 	}
 	return ""
 }
+
 func parse(title, author string) Info {
 	clean := strings.TrimSpace(suffix.ReplaceAllString(title, ""))
 	info := Info{clean, strings.TrimSuffix(author, " - Topic"), title}
@@ -54,8 +61,9 @@ func parse(title, author string) Info {
 	}
 	return info
 }
+
 func Lookup(ctx context.Context, raw string) (Info, error) {
-	id := videoID(raw)
+	id := VideoID(raw)
 	failed := errors.New("YouTube から取得できませんでした。手入力してください")
 	if id == "" {
 		return Info{}, failed
