@@ -5,7 +5,8 @@ import {
   lookup,
   exclusionLabel,
   exclusionReason,
-  isYouTubeChannel,
+  youtubeCollection,
+  exclusionLabels,
   clearedExclusion,
   type Exclusion,
   UnavailableVideo,
@@ -95,11 +96,11 @@ export function Detail({ entry, fresh, records, open, save, back, remove }: Deta
   const modal = useRef<HTMLDialogElement>(null)
   const [auto, setAuto] = useState<Awaited<ReturnType<typeof lookup>>>()
   const [initial] = useState({ entry, save })
-  const channel = isYouTubeChannel(draft.url)
+  const collection = youtubeCollection(draft.url)
 
   useEffect(() => {
     if (!fresh) return
-    if (isYouTubeChannel(initial.entry.url)) {
+    if (youtubeCollection(initial.entry.url)) {
       setBusy(false)
       return
     }
@@ -225,12 +226,12 @@ export function Detail({ entry, fresh, records, open, save, back, remove }: Deta
           {busy ? '処理中…' : notice}
         </div>
       )}
-      {channel ? (
+      {collection ? (
         <p className="ed-status">
-          <strong>チャンネルのリンクです</strong>
+          <strong>{exclusionLabels[collection]}のリンクです</strong>
           <br />
           自動補完には個別の動画 URL
-          が必要です。チャンネルのまま曲名とアーティストを手入力することもできます。
+          が必要です。このまま曲名とアーティストを手入力することもできます。
         </p>
       ) : (
         exclusionLabel(draft) && (
@@ -283,7 +284,7 @@ export function Detail({ entry, fresh, records, open, save, back, remove }: Deta
             </div>
           ))}
         </div>
-        {!channel && (
+        {!collection && (
           <small>
             {draft.sourceTitle && '取得元の動画タイトル：' + draft.sourceTitle}
             <button
@@ -484,6 +485,7 @@ export function Fill({ records, save, open }: Props) {
     videoMissing: '見つからない動画',
     videoUnplayable: '再生不可',
     channel: 'チャンネル',
+    playlist: '再生リスト',
   }
   const filtered = filter === 'all' ? excluded : excluded.filter((e) => exclusionReason(e) === filter)
   const rows = records.filter(
@@ -710,7 +712,7 @@ export function Fill({ records, save, open }: Props) {
           <p className="muted">
             「再生不可」は YouTube
             が再生できないと表示した動画です。「アクセス拒否」は動画情報を取得できず、再生できるかは不明です。
-            再試行するには「補完待ちに戻す」を押してください。チャンネルは「詳細を編集」で個別の動画 URL
+            再試行するには「補完待ちに戻す」を押してください。チャンネルや再生リストは「詳細を編集」で個別の動画 URL
             に変更すると補完できます。
           </p>
           <div className="ed-tools" role="group" aria-label="補完対象外の理由で絞り込む">
@@ -753,7 +755,7 @@ export function Fill({ records, save, open }: Props) {
                   <button className="link" disabled={blocked} onClick={() => open(e)}>
                     詳細を編集
                   </button>
-                  {exclusionReason(e) !== 'channel' && (
+                  {!youtubeCollection(e.url) && (
                     <button disabled={blocked} onClick={() => restore(e)}>
                       {restoring === e.id ? '保存中…' : incomplete(e) ? '補完待ちに戻す' : '対象外を解除'}
                     </button>

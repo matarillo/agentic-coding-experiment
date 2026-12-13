@@ -50,18 +50,27 @@ export function service(url: string) {
 }
 export const incomplete = (e: Entry) => !e.title.trim() || !e.artist.trim()
 
-// Match explicit channel routes only. A bare /name may be another YouTube feature.
-export function isYouTubeChannel(raw: string) {
+// A list parameter on a video URL supplies context, not a separate playlist link.
+export function youtubeCollection(raw: string): 'channel' | 'playlist' | undefined {
   try {
     const url = new URL(raw)
     if (!['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com'].includes(url.hostname))
-      return false
+      return
     const path = decodeURIComponent(url.pathname)
-    return /^\/(?:@[^/]+|(?:channel|user|c)\/[^/]+)(?:\/(?:featured|videos|shorts|streams|playlists|community|posts|channels|about|search|podcasts|releases|store|live))?\/?$/.test(
-      path,
+    if (
+      url.searchParams.get('list')?.trim() &&
+      (/^\/playlist\/?$/.test(path) || (path === '/watch' && !url.searchParams.get('v')?.trim()))
+    ) {
+      return 'playlist'
+    }
+    if (
+      /^\/(?:@[^/]+|(?:channel|user|c)\/[^/]+)(?:\/(?:featured|videos|shorts|streams|playlists|community|posts|channels|about|search|podcasts|releases|store|live))?\/?$/.test(
+        path,
+      )
     )
+      return 'channel'
   } catch {
-    return false
+    return
   }
 }
 
@@ -70,6 +79,7 @@ export const exclusionLabels = {
   videoMissing: '動画が見つかりません',
   videoUnplayable: '再生不可',
   channel: 'チャンネル',
+  playlist: '再生リスト',
 }
 export type Exclusion = keyof typeof exclusionLabels
 export const clearedExclusion = { videoMissing: false, videoForbidden: false, videoUnplayable: false }
@@ -77,7 +87,7 @@ export function exclusionReason(e: Entry): Exclusion | undefined {
   if (e.videoUnplayable) return 'videoUnplayable'
   if (e.videoForbidden) return 'videoForbidden'
   if (e.videoMissing) return 'videoMissing'
-  if (incomplete(e) && isYouTubeChannel(e.url)) return 'channel'
+  if (incomplete(e)) return youtubeCollection(e.url)
 }
 export function exclusionLabel(e: Entry) {
   const reason = exclusionReason(e)
@@ -111,7 +121,8 @@ export async function request<T>(path: string, method = 'GET', data?: unknown): 
   return response.json()
 }
 export async function lookup(url: string) {
-  if (isYouTubeChannel(url)) throw new Error('チャンネルの URL からは動画情報を取得できません。')
+  const collection = youtubeCollection(url)
+  if (collection) throw new Error(exclusionLabels[collection] + 'の URL からは動画情報を取得できません。')
   if (service(url) !== 'YouTube') throw new Error(service(url) + ' は自動取得に未対応です')
   return request<Pick<Entry, 'title' | 'artist' | 'sourceTitle'>>('metadata', 'POST', { url })
 }

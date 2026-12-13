@@ -195,7 +195,7 @@ export default function Import({
           </fieldset>
           <p>
             取り込んだ YouTube
-            動画は「補完待ち」でまとめて取得できます。チャンネルは「補完対象外」に表示されます。
+            動画は「補完待ち」でまとめて取得できます。チャンネルと再生リストは「補完対象外」に表示されます。
           </p>
           <button className="primary" disabled={busy || !chosen.length} onClick={submit}>
             {chosen.length} 件を取り込む
